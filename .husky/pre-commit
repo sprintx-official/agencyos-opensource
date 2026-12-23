@@ -1,0 +1,41 @@
+#!/bin/bash
+# === 1. Lint + format staged files ===
+npx lint-staged || exit 1
+
+# === 2. Type-check both apps ===
+# tsc is a binary, not a package script: `pnpm --filter <pkg> tsc` exits 0 with
+# "None of the selected packages has a tsc script", so this never type-checked.
+echo "Type-checking..."
+npx tsc --noEmit -p apps/web/tsconfig.json || { echo "Frontend type errors"; exit 1; }
+npx tsc --noEmit -p apps/api/tsconfig.json || { echo "API type errors"; exit 1; }
+
+# === 2b. Dead code (unused files, exports, types, duplicate exports) ===
+echo "Checking for dead code..."
+pnpm knip || { echo "Dead code found — delete it or drop the export (see knip output above)"; exit 1; }
+
+# === 3. Build check ===
+echo "Building..."
+pnpm build || { echo "Build failed"; exit 1; }
+
+# === 4. Migration safety ===
+MIGRATIONS=$(git diff --cached --name-only | grep "migration.sql" || true)
+if [ -n "$MIGRATIONS" ]; then
+  if grep -iE "(DROP TABLE|DROP COLUMN|TRUNCATE)" $MIGRATIONS | grep -ivE "IF EXISTS" > /dev/null 2>&1; then
+    echo ""
+    echo "DESTRUCTIVE MIGRATION DETECTED"
+    echo "This will permanently delete data."
+    echo "If intentional, commit with: git commit --no-verify"
+    exit 1
+  fi
+fi
+
+# === 5. Supply chain audit ===
+node scripts/audit-production.mjs || exit 1
+
+# === 6. Lockfile integrity ===
+pnpm install --frozen-lockfile --ignore-scripts 2>/dev/null || {
+  echo "Lockfile out of sync. Run 'pnpm install' first."
+  exit 1
+}
+
+echo "All pre-commit checks passed"

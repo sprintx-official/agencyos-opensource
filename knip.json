@@ -1,0 +1,46 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreWorkspaces": ["apps/egress-template"],
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/**/*.{ts,mjs}"],
+      "project": ["scripts/**/*.{ts,mjs}"]
+    },
+    "apps/api": {
+      "entry": [
+        "src/index.ts",
+        "prisma/seed.ts",
+        "src/**/*.test.ts",
+        "src/**/__tests__/**/*.ts",
+        "vitest.config.ts",
+        "prisma.config.ts"
+      ],
+      "project": ["src/**/*.ts"]
+    },
+    "apps/web": {
+      "entry": ["src/main.tsx", "src/**/*.test.{ts,tsx}", "vitest.setup.ts", "vite.config.ts"],
+      "project": ["src/**/*.{ts,tsx}"]
+    },
+    "packages/types": {
+      "entry": ["src/**/*.test.ts"],
+      "project": ["src/**/*.ts"]
+    },
+    "packages/validation": {
+      "entry": ["src/**/*.test.ts"],
+      "project": ["src/**/*.ts"]
+    }
+  },
+  "vite": false,
+  "vitest": false,
+  "jest": false,
+  "expo": false,
+  "metro": false,
+  "babel": false,
+  "postcss": false,
+  "prisma": false,
+  "tailwind": false,
+  "eslint": false,
+  "expo-router": false,
+  "react-native": false,
+  "sentry": false
+}

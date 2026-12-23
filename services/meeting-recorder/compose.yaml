@@ -1,0 +1,164 @@
+x-recorder-env: &recorder-env
+  DJANGO_SETTINGS_MODULE: attendee.settings.production
+  DJANGO_SECRET_KEY: ${RECORDER_DJANGO_SECRET}
+  CREDENTIALS_ENCRYPTION_KEY: ${RECORDER_ENCRYPTION_KEY}
+  POSTGRES_DB: attendee
+  POSTGRES_USER: attendee
+  POSTGRES_PASSWORD: ${RECORDER_DB_PASSWORD}
+  POSTGRES_HOST: postgres-${RECORDER_STACK_ID}
+  POSTGRES_PORT: '5432'
+  POSTGRES_SSL_REQUIRE: 'false'
+  REDIS_URL: redis://:${RECORDER_REDIS_PASSWORD}@redis-${RECORDER_STACK_ID}:6379/0
+  AWS_ACCESS_KEY_ID: ${RECORDER_STORAGE_USER}
+  AWS_SECRET_ACCESS_KEY: ${RECORDER_STORAGE_PASSWORD}
+  AWS_RECORDING_STORAGE_BUCKET_NAME: recordings
+  AWS_ENDPOINT_URL: http://storage-${RECORDER_STACK_ID}:9000
+  AWS_REGION: us-east-1
+  LAUNCH_BOT_METHOD: docker-compose-multi-host
+  CONCURRENT_BOTS_LIMIT: ${RECORDER_MAX_BOTS:-1}
+  DISABLE_EMAIL: 'true'
+  DISABLE_SIGNUP: 'true'
+  MASK_TRANSCRIPT_IN_LOGS: 'true'
+  ALLOWED_HOSTS: api-${RECORDER_STACK_ID},localhost,127.0.0.1
+  SITE_DOMAIN: api-${RECORDER_STACK_ID}:8000
+  DJANGO_SSL_REQUIRE: 'false'
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: attendee
+      POSTGRES_USER: attendee
+      POSTGRES_PASSWORD: ${RECORDER_DB_PASSWORD}
+    ports: ['127.0.0.1:55432:5432']
+    volumes: ['recorder-postgres:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U attendee -d attendee']
+      interval: 10s
+      retries: 10
+    mem_limit: 256m
+    networks: [recorder]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ['redis-server', '--requirepass', '${RECORDER_REDIS_PASSWORD}', '--appendonly', 'yes']
+    ports: ['127.0.0.1:56379:6379']
+    volumes: ['recorder-redis:/data']
+    mem_limit: 128m
+    networks: [recorder]
+
+  storage:
+    image: ghcr.io/coollabsio/minio:RELEASE.2025-10-15T17-29-55Z
+    container_name: meeting-recorder-storage
+    restart: unless-stopped
+    command: ['server', '/data']
+    environment:
+      MINIO_ROOT_USER: ${RECORDER_STORAGE_USER}
+      MINIO_ROOT_PASSWORD: ${RECORDER_STORAGE_PASSWORD}
+    ports: ['127.0.0.1:59000:9000']
+    volumes: ['recorder-media:/data']
+    mem_limit: 512m
+    networks: [recorder, proxy]
+
+  api:
+    image: agencyos-attendee:d9c47735
+    pull_policy: never
+    container_name: meeting-recorder-api
+    restart: unless-stopped
+    entrypoint: ''
+    command:
+      [
+        'sh',
+        '-c',
+        'python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn attendee.wsgi:application --bind 0.0.0.0:8000 --workers 1 --timeout 120',
+      ]
+    environment: *recorder-env
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+      storage: { condition: service_started }
+    mem_limit: 384m
+    networks: [recorder, proxy]
+
+  worker:
+    image: agencyos-attendee:d9c47735
+    pull_policy: never
+    restart: unless-stopped
+    entrypoint: ''
+    command:
+      [
+        'celery',
+        '-A',
+        'attendee',
+        'worker',
+        '--loglevel=WARNING',
+        '--concurrency=1',
+        '--queues=celery',
+        '--hostname=recorder-general@%h',
+      ]
+    environment: *recorder-env
+    depends_on:
+      api: { condition: service_started }
+    mem_limit: 384m
+    networks: [recorder]
+
+  scheduler:
+    image: agencyos-attendee:d9c47735
+    pull_policy: never
+    restart: unless-stopped
+    entrypoint: ''
+    command: ['python', 'manage.py', 'run_scheduler']
+    environment: *recorder-env
+    depends_on:
+      api: { condition: service_started }
+    mem_limit: 256m
+    networks: [recorder]
+
+  launcher:
+    profiles: [bots]
+    image: agencyos-attendee:d9c47735
+    pull_policy: never
+    restart: unless-stopped
+    user: '0:0'
+    entrypoint: ''
+    command:
+      [
+        'celery',
+        '-A',
+        'attendee',
+        'worker',
+        '--loglevel=WARNING',
+        '--concurrency=1',
+        '--queues=bot_launcher_vm',
+        '--hostname=recorder-launcher@%h',
+      ]
+    environment:
+      <<: *recorder-env
+      POSTGRES_HOST: '127.0.0.1'
+      POSTGRES_PORT: '55432'
+      REDIS_URL: redis://:${RECORDER_REDIS_PASSWORD}@127.0.0.1:56379/0
+      AWS_ENDPOINT_URL: http://127.0.0.1:59000
+      HOME: /home/app
+      BOT_CONTAINER_IMAGE: agencyos-attendee:d9c47735
+      BOT_HOST_CODE_PATH: ${BOT_HOST_CODE_PATH:?set the patched recorder source path}
+      BOT_MEMORY_LIMIT: 1g
+      BOT_CPU_QUOTA: '200000'
+      BOT_CPU_PERIOD: '100000'
+      BOT_MAX_SIMULTANEOUS_BOTS: ${RECORDER_MAX_BOTS:-1}
+      BOT_CONTAINER_AUTO_REMOVE: 'true'
+    volumes: ['/var/run/docker.sock:/var/run/docker.sock']
+    network_mode: host
+    mem_limit: 384m
+
+networks:
+  recorder: {}
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:?set the reverse-proxy network}
+
+volumes:
+  recorder-postgres: {}
+  recorder-redis: {}
+  recorder-media: {}

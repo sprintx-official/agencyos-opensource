@@ -1,0 +1,123 @@
+.version-history-preview {
+  color: #242424;
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0 auto;
+  max-width: 880px;
+  padding: 52px 60px 120px;
+}
+
+.version-history-preview ins[data-version-change='added'] {
+  background: #dcfce7;
+  color: #166534;
+  text-decoration: none;
+}
+
+.version-history-preview del[data-version-change='removed'] {
+  background: #fee2e2;
+  color: #991b1b;
+  text-decoration: line-through;
+}
+
+.version-history-preview [data-version-change='added-block'] {
+  background: #f0fdf4;
+  border-left: 3px solid #22c55e;
+  margin: 8px 0;
+  padding: 6px 10px;
+}
+
+.version-history-preview [data-version-change='removed-block'] {
+  background: #fef2f2;
+  border-left: 3px solid #ef4444;
+  margin: 8px 0;
+  opacity: 0.82;
+  padding: 6px 10px;
+}
+
+.version-history-preview img,
+.version-history-preview video {
+  height: auto;
+  max-width: 100%;
+}
+
+.version-history-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 368px;
+}
+
+.version-history-sidebar {
+  display: flex;
+  flex-direction: column;
+}
+
+.version-history-canvas {
+  margin: 0 auto;
+  max-width: 1040px;
+  padding: 26px 32px 72px;
+}
+
+.version-history-preview-toolbar {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 auto 10px;
+  max-width: 960px;
+  min-height: 28px;
+  padding: 0 4px;
+}
+
+.version-history-document {
+  background: #fff;
+  border: 1px solid #e5e5e1;
+  border-radius: 14px;
+  box-shadow:
+    0 1px 2px rgb(24 24 22 / 4%),
+    0 12px 34px rgb(24 24 22 / 5%);
+  margin: 0 auto;
+  min-height: calc(100vh - 178px);
+  overflow: hidden;
+  width: 100%;
+}
+
+@media (max-width: 767px) {
+  .version-history-preview {
+    padding: 24px 20px 96px;
+  }
+
+  .version-history-canvas {
+    padding: 14px 0 48px;
+  }
+
+  .version-history-preview-toolbar {
+    margin-bottom: 8px;
+    padding: 0 16px;
+  }
+
+  .version-history-document {
+    border-left: 0;
+    border-radius: 0;
+    border-right: 0;
+    min-height: calc(100vh - 132px);
+  }
+
+  .version-history-layout {
+    display: block;
+    position: relative;
+  }
+
+  .version-history-preview-panel,
+  .version-history-sidebar {
+    height: 100%;
+    inset: 0;
+    position: absolute;
+  }
+
+  .version-history-view[data-mobile-view='timeline'] .version-history-preview-panel,
+  .version-history-view[data-mobile-view='preview'] .version-history-sidebar {
+    display: none;
+  }
+
+  .version-history-sidebar {
+    border-left: 0;
+  }
+}

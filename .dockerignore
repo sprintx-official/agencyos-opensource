@@ -1,0 +1,14 @@
+node_modules
+dist
+.env
+.git
+.turbo
+.cache
+.vite
+*.tsbuildinfo
+devops
+prototype
+docs
+import-chat.txt
+*.log
+.DS_Store

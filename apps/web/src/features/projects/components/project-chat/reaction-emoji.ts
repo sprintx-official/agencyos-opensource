@@ -1,0 +1,36 @@
+const REACTION_EMOJI_MAP: Record<string, string> = {
+  thumbsup: '\u{1F44D}',
+  ':thumbsup:': '\u{1F44D}',
+  thumbsdown: '\u{1F44E}',
+  ':thumbsdown:': '\u{1F44E}',
+  heart: '\u{2764}\u{FE0F}',
+  ':heart:': '\u{2764}\u{FE0F}',
+  laugh: '\u{1F602}',
+  ':joy:': '\u{1F602}',
+  surprised: '\u{1F62E}',
+  sad: '\u{1F622}',
+  eyes: '\u{1F440}',
+  ':eyes:': '\u{1F440}',
+  fire: '\u{1F525}',
+  ':fire:': '\u{1F525}',
+  check: '\u{2705}',
+  white_check_mark: '\u{2705}',
+  ':white_check_mark:': '\u{2705}',
+  rocket: '\u{1F680}',
+  ':rocket:': '\u{1F680}',
+  clap: '\u{1F44F}',
+  ':clap:': '\u{1F44F}',
+  thinking: '\u{1F914}',
+  hundred: '\u{1F4AF}',
+  ':100:': '\u{1F4AF}',
+  pray: '\u{1F64F}',
+  ':pray:': '\u{1F64F}',
+  party: '\u{1F389}',
+  tada: '\u{1F389}',
+  ':tada:': '\u{1F389}',
+  plus_one: '\u{261D}\u{FE0F}',
+}
+
+export function reactionEmojiToGlyph(emoji: string): string {
+  return REACTION_EMOJI_MAP[emoji] ?? REACTION_EMOJI_MAP[emoji.replace(/^:|:$/g, '')] ?? emoji
+}

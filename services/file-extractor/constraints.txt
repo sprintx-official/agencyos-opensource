@@ -1,0 +1,2 @@
+# Faster Whisper 1.2.x passes metadata_errors, which PyAV 19 removed.
+av>=11,<19

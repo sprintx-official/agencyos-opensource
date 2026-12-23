@@ -1,0 +1,6 @@
+export { ClientShell } from './client-shell'
+export { ClientTasksPage } from './pages/client-tasks-page'
+export { ClientVaultPage } from './pages/client-vault-page'
+export { ClientBlockersPage } from './pages/client-blockers-page'
+export { ClientFilesPage } from './pages/client-files-page'
+export { ClientDocsPage } from './pages/client-docs-page'

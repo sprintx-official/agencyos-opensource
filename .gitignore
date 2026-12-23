@@ -1,0 +1,58 @@
+node_modules/
+/package-lock.json
+dist/
+.DS_Store
+*.log
+.turbo/
+.cache/
+coverage/
+.vite/
+*.tsbuildinfo
+.worktrees/
+.superpowers/
+config.bat
+.env.prod
+.env.dev
+.env.*.bak
+
+# Client chat data & test fixtures (keep local only)
+apps/api/src/tests/fixtures/fiverr/integration/
+/chats/
+
+
+.env
+.claude/
+
+
+# Playwright MCP browser snapshots (may capture secrets) — never commit
+.playwright-mcp/
+branch_structure.json
+temp_auto_push.bat
+temp_interactive_push.bat
+
+# Local agent tooling / accidental artifacts — never commit
+.codex/
+project execution ver.2.pdf
+
+
+.commandcode
+__pycache__/
+
+# Secrets, keys and local data
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.keystore
+*.jks
+google-services.json
+GoogleService-Info.plist
+/uploads/
+/apps/api/uploads/
+
+# Local test tooling
+/.local/

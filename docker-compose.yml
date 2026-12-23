@@ -1,0 +1,28 @@
+services:
+  file-extractor:
+    build: ./services/file-extractor
+    image: agencyos-file-extractor:dev
+    container_name: agencyos-file-extractor
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:18080:8080'
+    environment:
+      R2_ENDPOINT: ${R2_ENDPOINT}
+      R2_BUCKET_NAME: ${R2_BUCKET_NAME}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY}
+      EXTRACTOR_SHARED_SECRET: ${EXTRACTOR_SHARED_SECRET:-devsecret}
+      WHISPER_MODEL: ${WHISPER_MODEL:-medium}
+      WHISPER_COMPUTE_TYPE: ${WHISPER_COMPUTE_TYPE:-int8}
+      OCR_LANGUAGES: ${OCR_LANGUAGES:-eng+spa+por+fra+deu+ita+nld+chi_sim+chi_tra+jpn+kor+ara+rus+hin+vie+tha}
+    deploy:
+      resources:
+        limits:
+          memory: 12G
+    healthcheck:
+      test: ['CMD', 'curl', '-fs', 'http://localhost:8080/health']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # Whisper model + Tika jar pull at first boot can be slow; don't fail-restart.
+      start_period: 120s

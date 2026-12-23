@@ -1,0 +1,63 @@
+import { Router, type Response } from 'express'
+import { createEmployeeRecordSchema, updateEmployeeRecordSchema } from '@agencyos/validation'
+import { logger } from '../../shared/lib/logger'
+import { authenticate, type AuthRequest } from '../../shared/middleware/auth'
+import { clientGate } from '../../shared/middleware/client-gate'
+import { requireRole } from '../../shared/middleware/roles'
+import { validate } from '../../shared/middleware/validate'
+import {
+  createEmployeeRecord,
+  deleteEmployeeRecord,
+  EmployeeServiceError,
+  listEmployeeRecords,
+  updateEmployeeRecord,
+} from './employees.service'
+import { employeeDocumentsRouter } from './employee-documents'
+import { employeeOptionsRouter } from './employee-options'
+
+export const employeesRouter = Router()
+employeesRouter.use(authenticate, clientGate({ allow: 'team-only' }), requireRole('OWNER', 'HR'))
+employeesRouter.use(employeeOptionsRouter, employeeDocumentsRouter)
+
+const route =
+  (message: string, action: (request: AuthRequest) => Promise<unknown>, created = false) =>
+  async (request: AuthRequest, response: Response) => {
+    try {
+      response.status(created ? 201 : 200).json({ data: await action(request) })
+    } catch (error) {
+      if (error instanceof EmployeeServiceError) {
+        const status = { NOT_FOUND: 404, VALIDATION: 400, CONFLICT: 409 }[error.code]
+        response.status(status).json({ error: { code: error.code, message: error.message } })
+        return
+      }
+      logger.error(error, message)
+      response.status(500).json({ error: { code: 'INTERNAL', message } })
+    }
+  }
+
+employeesRouter.get(
+  '/',
+  route('Failed to list employee records', () => listEmployeeRecords()),
+)
+employeesRouter.post(
+  '/',
+  validate(createEmployeeRecordSchema),
+  route(
+    'Failed to create employee record',
+    (req) => createEmployeeRecord(req.body, req.user!.userId),
+    true,
+  ),
+)
+employeesRouter.patch(
+  '/:userId',
+  validate(updateEmployeeRecordSchema),
+  route('Failed to update employee record', (req) =>
+    updateEmployeeRecord(req.params.userId as string, req.body, req.user!.userId),
+  ),
+)
+employeesRouter.delete(
+  '/:userId',
+  route('Failed to delete employee record', (req) =>
+    deleteEmployeeRecord(req.params.userId as string, req.user!.userId),
+  ),
+)

@@ -1,0 +1,7 @@
+# Microsoft Teams
+
+`TeamsConnectionCard` in Settings connects/disconnects the current employee. `TeamsPanel` is reused in account and project detail Teams tabs. It lists scoped shared copies, supports explicit one-to-one/group chat selection with participant names for direct chats, and uses the same conversation header, message bubbles, avatars and date dividers as Fiverr/WhatsApp imports. Older messages load on upward scroll. Linked chats also appear as individual external conversation tabs in the account workspace, including project-linked chats. Chat context/action menus provide sync, stop-own-source and owner removal with inline confirmation. The reader offers copy/open-in-Teams actions; replies and attachments remain in Teams. Virtual conversation IDs are routed only to Teams endpoints and never to generic import mutation APIs.
+
+The link picker automatically follows every discovery page, with name search, chat-kind filters, loaded counts and retry for incomplete results. Selection remains explicit; duplicate titles include an identifier and chats with a Teams URL offer a preview link. Discovery results are cached for one minute and can be refreshed manually.
+
+Chat/message queries refresh every 15 seconds while the panel is mounted; server polling runs every five minutes. Microsoft sign-in returns to Settings with a success/failure toast. Setup and backend route details are in `apps/api/src/modules/microsoft-teams/README.md`.

@@ -1,0 +1,10 @@
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  test: {
+    root: 'src',
+    globals: true,
+    pool: 'forks',
+    maxWorkers: 1,
+  },
+})
