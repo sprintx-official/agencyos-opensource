@@ -6,6 +6,8 @@ import { extractErrorMessage } from '@/shared/lib/api'
 import { useCreateShift, useUpdateShift } from '../hooks/use-shifts'
 import type { Shift } from '../types'
 import { TimePicker } from './time-picker'
+import { usePolicy } from '@/shared/hooks/use-policy'
+import type { Policy } from '@agencyos/validation'
 
 interface Props {
   open: boolean
@@ -17,7 +19,7 @@ interface FormState {
   name: string
   startTime: string
   endTime: string
-  graceMinutes: number
+  graceMinutes: number | null
   workingDays: number[]
   isActive: boolean
 }
@@ -39,7 +41,7 @@ const DAY_LABELS: { value: number; short: string; long: string }[] = [
   { value: 7, short: 'Sun', long: 'Sunday' },
 ]
 
-function defaultForm(shift?: Shift): FormState {
+function defaultForm(rules: Policy, shift?: Shift): FormState {
   if (shift) {
     return {
       name: shift.name,
@@ -52,27 +54,28 @@ function defaultForm(shift?: Shift): FormState {
   }
   return {
     name: '',
-    startTime: '09:00',
-    endTime: '18:00',
-    graceMinutes: 20,
-    workingDays: [1, 2, 3, 4, 5],
+    startTime: rules.defaultShiftStart,
+    endTime: rules.defaultShiftEnd,
+    graceMinutes: null,
+    workingDays: rules.workingDays,
     isActive: true,
   }
 }
 
 export function ShiftFormModal({ open, shift, onClose }: Props) {
   const isEdit = Boolean(shift)
+  const rules = usePolicy()
   const createShift = useCreateShift()
   const updateShift = useUpdateShift()
-  const [form, setForm] = useState<FormState>(() => defaultForm(shift))
+  const [form, setForm] = useState<FormState>(() => defaultForm(rules, shift))
   const [errors, setErrors] = useState<FormErrors>({})
 
   useEffect(() => {
     if (open) {
-      setForm(defaultForm(shift))
+      setForm(defaultForm(rules, shift))
       setErrors({})
     }
-  }, [open, shift])
+  }, [open, shift, rules])
 
   const isBusy = createShift.isPending || updateShift.isPending
 
@@ -90,9 +93,10 @@ export function ShiftFormModal({ open, shift, onClose }: Props) {
           next.workingDays = 'Select at least one working day'
         }
         if (
-          !Number.isInteger(state.graceMinutes) ||
-          state.graceMinutes < 0 ||
-          state.graceMinutes > 120
+          state.graceMinutes !== null &&
+          (!Number.isInteger(state.graceMinutes) ||
+            state.graceMinutes < 0 ||
+            state.graceMinutes > 120)
         ) {
           next.graceMinutes = 'Grace must be between 0 and 120'
         }
@@ -238,14 +242,18 @@ export function ShiftFormModal({ open, shift, onClose }: Props) {
               type="number"
               min={0}
               max={120}
-              value={form.graceMinutes}
+              value={form.graceMinutes ?? ''}
+              placeholder={String(rules.defaultGraceMinutes)}
               onChange={(e) => {
                 const raw = e.target.value
-                const num = raw === '' ? 0 : Number.parseInt(raw, 10)
-                setForm((p) => ({ ...p, graceMinutes: Number.isNaN(num) ? 0 : num }))
+                const num = raw === '' ? null : Number.parseInt(raw, 10)
+                setForm((p) => ({ ...p, graceMinutes: Number.isNaN(num) ? null : num }))
               }}
               className="w-32 rounded-lg border border-border bg-white px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-tag-blue-text"
             />
+            <p className="mt-1 text-xs text-muted">
+              Leave blank to use the company rule ({rules.defaultGraceMinutes} minutes).
+            </p>
             {errors.graceMinutes && (
               <p className="mt-1 text-xs text-tag-red-text">{errors.graceMinutes}</p>
             )}

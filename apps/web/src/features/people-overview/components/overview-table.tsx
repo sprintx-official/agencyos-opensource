@@ -1,8 +1,10 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import type { PeopleOverviewDayCell, PeopleOverviewRow } from '@agencyos/types'
 import { UserAvatar } from '@/shared/components/user-avatar'
 import { roleLabel } from '@/shared/lib/constants'
 import { dayLabel, fmtHours } from '../lib/week'
+import { usePolicy } from '@/shared/hooks/use-policy'
+import { isoWeekdayOf } from '@agencyos/validation'
 
 function heatClass(tracked: number): string {
   if (tracked <= 0) return ''
@@ -33,11 +35,6 @@ function hasData(cell: PeopleOverviewDayCell): boolean {
     cell.attendanceStatus === 'MISSED_CHECKOUT' ||
     cell.attendanceStatus === 'NO_SHOW'
   )
-}
-
-function isWeekend(date: string): boolean {
-  const day = new Date(date + 'T00:00:00.000Z').getUTCDay()
-  return day === 0 || day === 6
 }
 
 function DayCell({
@@ -133,12 +130,17 @@ export function OverviewTable({
   rows: PeopleOverviewRow[]
   onOpenDay: (userId: string, date: string) => void
 }) {
+  const { workingDays } = usePolicy()
+  const isWeekend = useCallback(
+    (date: string) => !workingDays.includes(isoWeekdayOf(date)),
+    [workingDays],
+  )
   const visibleDays = useMemo(() => {
     const withData = new Set<string>()
     for (const row of rows) for (const cell of row.daily) if (hasData(cell)) withData.add(cell.date)
     const kept = days.filter((date) => withData.has(date))
     return kept.length > 0 ? kept : days.filter((date) => !isWeekend(date))
-  }, [days, rows])
+  }, [days, rows, isWeekend])
 
   return (
     <table className="border-collapse min-w-max w-full">

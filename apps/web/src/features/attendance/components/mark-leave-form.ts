@@ -5,6 +5,7 @@ import type {
   LeaveKind,
   LeaveRequestDTO,
 } from '@agencyos/types'
+import { DEFAULT_POLICY, type Policy } from '@agencyos/validation'
 
 export interface MarkLeaveFormState {
   type: AttendanceLeaveReason
@@ -17,20 +18,29 @@ export interface MarkLeaveFormState {
   reason: string
 }
 
+export function addMinutes(time: string, minutes: number): string {
+  const [hours, mins] = time.split(':').map(Number)
+  const total = Math.min(hours * 60 + mins + minutes, 23 * 60 + 59)
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
+}
+
 export function initialMarkLeaveForm(
   date: string,
   request?: LeaveRequestDTO,
   legacyType?: AttendanceLeaveReason | null,
   legacyReason?: string | null,
+  rules: Policy = DEFAULT_POLICY,
 ): MarkLeaveFormState {
   return {
-    type: request?.type ?? legacyType ?? 'SICK',
+    type: request?.type ?? legacyType ?? rules.enabledLeaveTypes[0],
     kind: request?.kind ?? 'FULL_DAY',
     half: request?.half ?? 'FIRST',
     startDate: request?.startDate ?? date,
     endDate: request?.endDate ?? date,
-    shortStart: request?.shortStart ?? '09:00',
-    shortEnd: request?.shortEnd ?? '10:00',
+    shortStart: request?.shortStart ?? rules.defaultShiftStart,
+    shortEnd:
+      request?.shortEnd ??
+      addMinutes(rules.defaultShiftStart, Math.min(60, rules.shortLeaveMaxMinutes)),
     reason: request?.reason ?? legacyReason ?? '',
   }
 }

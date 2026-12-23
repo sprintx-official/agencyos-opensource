@@ -9,6 +9,7 @@ import type { Shift, ShiftWithCount } from '../types'
 import { ShiftFormModal } from './shift-form-modal'
 import { ManageShiftUsersDialog } from './manage-shift-users-dialog'
 import { shiftTimeLabel } from './date-helpers'
+import { usePolicy } from '@/shared/hooks/use-policy'
 
 const DAY_PILLS: { value: number; letter: string }[] = [
   { value: 1, letter: 'M' },
@@ -85,13 +86,17 @@ interface RowProps {
 }
 
 function ShiftRow({ shift, onEdit, onDelete, onManageUsers }: RowProps) {
+  const defaultGrace = usePolicy().defaultGraceMinutes
   return (
     <tr className="border-t border-border hover:bg-warm/40">
       <td className="px-3 py-3 text-sm text-ink font-medium">{shift.name}</td>
       <td className="px-3 py-3 text-sm text-ink tabular-nums">
         {formatHours(shift.startTime, shift.endTime)}
       </td>
-      <td className="px-3 py-3 text-sm text-muted tabular-nums">{shift.graceMinutes}m</td>
+      <td className="px-3 py-3 text-sm text-muted tabular-nums">
+        {shift.graceMinutes ?? defaultGrace}m
+        {shift.graceMinutes === null && <span className="ml-1 text-xs">(company)</span>}
+      </td>
       <td className="px-3 py-3">
         <WorkingDaysPills days={shift.workingDays} />
       </td>

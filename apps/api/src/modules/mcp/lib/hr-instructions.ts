@@ -2,7 +2,7 @@ import { AGENCY_NAME } from '../../../shared/lib/agency'
 const HR_TOOL_GUIDE = `\
 # People tools (attendance, leaves, people)
 
-Read-only. Dates are company dates in Asia/Karachi, written YYYY-MM-DD.
+Read-only. Dates are company dates in the company time zone, written YYYY-MM-DD.
 
 - Attendance: \`get_attendance_day\` for who is in, late, remote or office, on break, or missing a
   checkout on one date; \`get_attendance_report\` for per-person totals over a range;

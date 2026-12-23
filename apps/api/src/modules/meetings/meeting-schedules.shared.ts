@@ -1,7 +1,12 @@
 import type { Prisma } from '@prisma/client'
 import { prisma } from '../../shared/lib/prisma'
+import { currentPolicy } from '../../shared/lib/policy'
 
-const DEFAULT_WORKING_DAYS = [1, 2, 3, 4, 5]
+// Meeting schedules count Sunday as 0; the company rule uses ISO weekdays.
+const companyWorkingDays = () =>
+  currentPolicy()
+    .workingDays.map((day) => day % 7)
+    .sort((a, b) => a - b)
 
 export const scheduleInclude = {
   teams: { select: { id: true, teamId: true } },
@@ -35,12 +40,12 @@ export async function getEditableSchedule(args: { id: string; userId: string; ro
 }
 
 export function normalizeWorkingDays(input: unknown): number[] {
-  if (!Array.isArray(input)) return DEFAULT_WORKING_DAYS
+  if (!Array.isArray(input)) return companyWorkingDays()
   const valid = input
     .map((value) => Number(value))
     .filter((value) => Number.isInteger(value) && value >= 0 && value <= 6)
   const unique = [...new Set(valid)].sort((a, b) => a - b)
-  return unique.length > 0 ? unique : DEFAULT_WORKING_DAYS
+  return unique.length > 0 ? unique : companyWorkingDays()
 }
 
 export function toScheduleInfo(schedule: ScheduleWithRelations) {

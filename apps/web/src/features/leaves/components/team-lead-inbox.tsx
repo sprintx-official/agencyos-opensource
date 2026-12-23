@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { extractErrorMessage } from '@/shared/lib/api'
 import { useApproveLeave, useInboxMeta, useLeaveInbox, useManagerApproveLeave } from '../api'
-import { KIND_LABEL, TYPE_LABEL, dateRangeLabel } from './leaves-helpers'
+import { KIND_LABEL, dateRangeLabel } from './leaves-helpers'
 import { ApproveTypeModal } from './approve-type-modal'
 import { RejectModal } from './reject-modal'
+import { LEAVE_TYPE_LABELS } from '@agencyos/types'
 
 export function TeamLeadInbox() {
   const { data, isLoading } = useLeaveInbox('PENDING')
@@ -75,7 +76,7 @@ export function TeamLeadInbox() {
                       <td className="py-2 px-4 text-ink">{r.userName}</td>
                       <td className="py-2 px-4 text-muted">
                         {r.type ? (
-                          TYPE_LABEL[r.type]
+                          LEAVE_TYPE_LABELS[r.type]
                         ) : isFinalApprover && r.kind !== 'SHORT' ? (
                           <button
                             type="button"

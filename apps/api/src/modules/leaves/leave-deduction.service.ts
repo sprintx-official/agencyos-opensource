@@ -7,6 +7,7 @@ import type {
 import { prisma } from '../../shared/lib/prisma'
 import { LeaveError } from './leave-error'
 import { parseLeaveDate } from './leaves.policy'
+import { assertLeaveTypeEnabled } from './leave-rules'
 
 const deductionInclude = {
   user: { select: { firstName: true, lastName: true } },
@@ -67,6 +68,7 @@ export async function createDeduction(
     select: { id: true },
   })
   if (!employee) throw new LeaveError('NOT_FOUND', 'Employee not found')
+  assertLeaveTypeEnabled(input.type, parseLeaveDate(input.date))
   const row = await prisma.leaveDeduction.create({
     data: {
       userId: input.userId,

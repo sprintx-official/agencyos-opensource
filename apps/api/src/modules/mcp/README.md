@@ -134,7 +134,7 @@ tools/get-my-projects.ts  workspace-only list of member projects and their inter
 mcp-hr-tools.ts           OWNER/HR people tools registry (attendance, leaves, people)
 lib/hr-access.ts          HR_TOOL_NAMES, defineHrTool (role gate + sensitive-field strip)
 lib/hr-instructions.ts    HR workspace and owner people-tools instructions
-lib/hr-dates.ts           company-date helpers (UTC+5 dates, ranges, week start)
+lib/hr-dates.ts           company-date helpers (company time zone dates, ranges, week start)
 lib/hr-employee.ts        allowlisted employee profile mapper
 ```
 

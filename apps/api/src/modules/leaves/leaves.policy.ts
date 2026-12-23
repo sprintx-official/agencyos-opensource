@@ -1,5 +1,7 @@
 import type { LeaveHalf, LeaveKind } from '@agencyos/types'
-import { SHORT_LEAVE_MONTHLY_LIMIT } from '@agencyos/types'
+import { LEAVE_KIND_DAYS } from '@agencyos/types'
+import { policyOn } from '../../shared/lib/policy'
+import { LeaveError } from './leave-error'
 import { prisma } from '../../shared/lib/prisma'
 
 type LeaveDb = Pick<typeof prisma, 'leaveRequest'>
@@ -32,14 +34,13 @@ function monthBoundsForDate(date: Date): { start: Date; end: Date } {
   }
 }
 
-function inferHalfFromTime(value: string): LeaveHalf {
-  const [hour] = value.split(':').map(Number)
-  return hour < 12 ? 'FIRST' : 'SECOND'
+function minutesOf(value: string): number {
+  const [hours, minutes] = value.split(':').map(Number)
+  return hours * 60 + minutes
 }
 
 export function totalDaysForKind(kind: LeaveKind, start: Date, end: Date): number {
-  if (kind === 'HALF_DAY') return 0.5
-  if (kind === 'SHORT') return 0.25
+  if (kind !== 'FULL_DAY') return LEAVE_KIND_DAYS[kind]
   return Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1
 }
 
@@ -72,16 +73,24 @@ export async function normalizeShortPolicy(
   if (input.kind === 'HALF_DAY') {
     return { kind: 'HALF_DAY', half: input.half ?? null, shortStart: null, shortEnd: null }
   }
-  const used = await countApprovedShortLeavesInMonth(
-    db,
-    input.userId,
-    parseLeaveDate(input.startDate),
-    excludeRequestId,
-  )
-  if (used >= SHORT_LEAVE_MONTHLY_LIMIT) {
+  const date = parseLeaveDate(input.startDate)
+  const rules = policyOn(date)
+  if (
+    input.shortStart &&
+    input.shortEnd &&
+    minutesOf(input.shortEnd) - minutesOf(input.shortStart) > rules.shortLeaveMaxMinutes
+  ) {
+    throw new LeaveError(
+      'SHORT_TOO_LONG',
+      `Short leave cannot exceed ${rules.shortLeaveMaxMinutes} minutes`,
+    )
+  }
+  const used = await countApprovedShortLeavesInMonth(db, input.userId, date, excludeRequestId)
+  if (used >= rules.shortLeaveMonthlyLimit) {
     return {
       kind: 'HALF_DAY',
-      half: inferHalfFromTime(input.shortStart ?? '09:00'),
+      half:
+        (input.shortStart ?? rules.defaultShiftStart) < rules.halfDaySplitTime ? 'FIRST' : 'SECOND',
       shortStart: null,
       shortEnd: null,
     }

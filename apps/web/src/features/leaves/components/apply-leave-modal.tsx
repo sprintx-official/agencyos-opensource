@@ -6,8 +6,11 @@ import { toast } from 'sonner'
 import { extractErrorMessage } from '@/shared/lib/api'
 import { useApplyLeave, useMyLeaveBalance } from '../api'
 import type { AttendanceLeaveReason, LeaveHalf, LeaveKind } from '../types'
-import { TYPE_LABEL } from './leaves-helpers'
-import { SHORT_LEAVE_MONTHLY_LIMIT } from '@agencyos/types'
+import { LEAVE_TYPE_LABELS } from '@agencyos/types'
+import { LEAVE_KIND_DAYS, LEAVE_TYPES } from '@agencyos/types'
+import { usePolicy } from '@/shared/hooks/use-policy'
+import { addMinutes } from '@/features/attendance/components/mark-leave-form'
+import { formatMinutes } from '@/features/attendance/components/monthly-attendance-helpers'
 
 interface Props {
   open: boolean
@@ -27,14 +30,17 @@ function daysInclusive(start: string, end: string): number {
 
 export function ApplyLeaveModal({ open, onClose }: Props) {
   const apply = useApplyLeave()
+  const rules = usePolicy()
+  const shortStartDefault = rules.defaultShiftStart
+  const shortEndDefault = addMinutes(shortStartDefault, rules.shortLeaveMaxMinutes)
 
-  const [type, setType] = useState<AttendanceLeaveReason>('SICK')
+  const [type, setType] = useState<AttendanceLeaveReason>(rules.enabledLeaveTypes[0])
   const [kind, setKind] = useState<LeaveKind>('FULL_DAY')
   const [half, setHalf] = useState<LeaveHalf>('FIRST')
   const [startDate, setStartDate] = useState(todayStr())
   const [endDate, setEndDate] = useState(todayStr())
-  const [shortStart, setShortStart] = useState('09:00')
-  const [shortEnd, setShortEnd] = useState('11:00')
+  const [shortStart, setShortStart] = useState(shortStartDefault)
+  const [shortEnd, setShortEnd] = useState(shortEndDefault)
   const [reason, setReason] = useState('')
   const { data: balance } = useMyLeaveBalance(startDate, open && !!startDate)
 
@@ -44,26 +50,28 @@ export function ApplyLeaveModal({ open, onClose }: Props) {
 
   useEffect(() => {
     if (!open) {
-      setType('SICK')
+      setType(rules.enabledLeaveTypes[0])
       setKind('FULL_DAY')
       setHalf('FIRST')
       setStartDate(todayStr())
       setEndDate(todayStr())
-      setShortStart('09:00')
-      setShortEnd('11:00')
+      setShortStart(shortStartDefault)
+      setShortEnd(shortEndDefault)
       setReason('')
     }
-  }, [open])
+  }, [open, rules.enabledLeaveTypes, shortStartDefault, shortEndDefault])
 
   const days = useMemo(() => {
-    if (kind === 'HALF_DAY') return 0.5
-    if (kind === 'SHORT') return 0.25
+    if (kind !== 'FULL_DAY') return LEAVE_KIND_DAYS[kind]
     return daysInclusive(startDate, endDate)
   }, [kind, startDate, endDate])
 
-  const typeOptions = (['SICK', 'CASUAL', 'ANNUAL', 'OTHER'] as const).map((t) => {
+  const typeOptions = LEAVE_TYPES.filter((t) => rules.enabledLeaveTypes.includes(t)).map((t) => {
     const b = balance?.buckets.find((x) => x.type === t)
-    return { value: t, label: b ? `${TYPE_LABEL[t]} — ${b.remaining} left` : TYPE_LABEL[t] }
+    return {
+      value: t,
+      label: b ? `${LEAVE_TYPE_LABELS[t]} — ${b.remaining} left` : LEAVE_TYPE_LABELS[t],
+    }
   })
   const bucket = balance?.buckets.find((b) => b.type === type)
   const remaining = bucket?.remaining ?? 0
@@ -72,7 +80,7 @@ export function ApplyLeaveModal({ open, onClose }: Props) {
   const endBeforeStart = kind === 'FULL_DAY' && endDate < startDate
 
   const shortUsed = balance?.shortLeavesUsedThisMonth ?? 0
-  const shortLimit = balance?.shortLeaveMonthlyLimit ?? SHORT_LEAVE_MONTHLY_LIMIT
+  const shortLimit = balance?.shortLeaveMonthlyLimit ?? rules.shortLeaveMonthlyLimit
   const shortQuotaExceeded = shortUsed >= shortLimit
 
   if (!open) return null
@@ -228,7 +236,9 @@ export function ApplyLeaveModal({ open, onClose }: Props) {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-muted mb-1">End time (≤2h)</label>
+                <label className="block text-xs font-medium text-muted mb-1">
+                  End time (≤{formatMinutes(rules.shortLeaveMaxMinutes)})
+                </label>
                 <input
                   type="time"
                   value={shortEnd}
@@ -253,8 +263,9 @@ export function ApplyLeaveModal({ open, onClose }: Props) {
 
           {kind === 'FULL_DAY' && fullDayUnpaid && (
             <div className="rounded-md bg-tag-amber/20 border border-tag-amber px-3 py-2 text-xs text-tag-amber-text">
-              You have {remaining} {TYPE_LABEL[type]} day{remaining === 1 ? '' : 's'} remaining.
-              This request is {days} day{days === 1 ? '' : 's'} — it will be marked UNPAID.
+              You have {remaining} {LEAVE_TYPE_LABELS[type]} day{remaining === 1 ? '' : 's'}{' '}
+              remaining. This request is {days} day{days === 1 ? '' : 's'} — it will be marked
+              UNPAID.
             </div>
           )}
 

@@ -2,12 +2,13 @@ import { recordLeaveChange } from './leave-history'
 import { Prisma, type LeaveStatus } from '@prisma/client'
 import { prisma } from '../../shared/lib/prisma'
 import type { AttendanceLeaveReason, LeaveBalanceDTO, LeaveRequestDTO } from '@agencyos/types'
-import { SHORT_LEAVE_MONTHLY_LIMIT } from '@agencyos/types'
+import { LEAVE_TYPES } from '@agencyos/types'
+import { policyOn, currentPolicy } from '../../shared/lib/policy'
+import { anniversaryLeaveEnabled, assertLeaveTypeEnabled, defaultQuota } from './leave-rules'
 import { todayLocalDate } from '../attendance/attendance.service'
 import { LeaveError } from './leave-error'
 import {
   anniversaryAllocations,
-  anniversaryLeaveEnabled,
   leavePeriodDTO,
   periodForLeave,
   resolveAnniversaryPeriod,
@@ -21,15 +22,13 @@ import {
   totalDaysForKind,
 } from './leaves.policy'
 
-const LEAVE_TYPES: AttendanceLeaveReason[] = ['SICK', 'CASUAL', 'ANNUAL', 'OTHER']
-
 export { LeaveError } from './leave-error'
 
 export async function getBalanceOnDate(
   userId: string,
   date = todayLocalDate(),
 ): Promise<LeaveBalanceDTO> {
-  if (!anniversaryLeaveEnabled()) return getBalance(userId, date.getUTCFullYear(), date)
+  if (!anniversaryLeaveEnabled(date)) return getBalance(userId, date.getUTCFullYear(), date)
 
   const period = await resolveAnniversaryPeriod(prisma, userId, date)
   const [rows, shortLeavesUsedThisMonth] = await Promise.all([
@@ -46,7 +45,7 @@ export async function getBalanceOnDate(
       remaining,
     })),
     shortLeavesUsedThisMonth,
-    shortLeaveMonthlyLimit: SHORT_LEAVE_MONTHLY_LIMIT,
+    shortLeaveMonthlyLimit: policyOn(date).shortLeaveMonthlyLimit,
   }
 }
 
@@ -88,12 +87,12 @@ export async function getBalance(
       const alloc = allocations.find(
         (a: Prisma.LeaveAllocationGetPayload<object>) => a.type === type,
       )
-      const allocated = alloc ? Number(alloc.totalDays) : 0
+      const allocated = alloc ? Number(alloc.totalDays) : defaultQuota(type, from, to)
       const used = Math.max(0, (usedByType.get(type) ?? 0) + Number(alloc?.usedAdjustment ?? 0))
       return { type, allocated, used, remaining: allocated - used }
     }),
     shortLeavesUsedThisMonth,
-    shortLeaveMonthlyLimit: SHORT_LEAVE_MONTHLY_LIMIT,
+    shortLeaveMonthlyLimit: policyOn(shortLeaveDate).shortLeaveMonthlyLimit,
   }
 }
 
@@ -125,7 +124,7 @@ async function resolveManagerUserId(
     },
   })
   const manager = profile?.reportsTo
-  if (!manager) return null
+  if (!manager || !currentPolicy().managerEndorsement) return null
   if (manager.user.status !== 'ACTIVE' || manager.user.deletedAt) return null
   if (manager.userId === requesterUserId) return null
   return manager.userId
@@ -170,6 +169,7 @@ export async function applyLeave(userId: string, input: ApplyLeaveInput): Promis
     if (!input.type) {
       throw new LeaveError('TYPE_REQUIRED', 'FULL_DAY requires a leave type')
     }
+    assertLeaveTypeEnabled(input.type, startDate)
     type = input.type
     const buckets = period
       ? await anniversaryAllocations(prisma, userId, period)

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { useCancelLeave, useMyLeaveRequests } from '../api'
 import type { LeaveStatus } from '../types'
-import { KIND_LABEL, STATUS_LABEL, STATUS_TONE, TYPE_LABEL, dateRangeLabel } from './leaves-helpers'
+import { KIND_LABEL, STATUS_LABEL, STATUS_TONE, dateRangeLabel } from './leaves-helpers'
+import { LEAVE_TYPE_LABELS } from '@agencyos/types'
 
 const FILTERS: { id: LeaveStatus | 'ALL'; label: string }[] = [
   { id: 'ALL', label: 'All' },
@@ -76,7 +77,7 @@ export function MyRequestsTable() {
                   <tr key={r.id} className="border-b border-border last:border-b-0">
                     <td className="py-2 px-4 text-ink">
                       {r.type ? (
-                        TYPE_LABEL[r.type]
+                        LEAVE_TYPE_LABELS[r.type]
                       ) : (
                         <span className="text-tag-amber-text">HR to pick</span>
                       )}

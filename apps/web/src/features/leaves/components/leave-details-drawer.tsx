@@ -3,7 +3,8 @@ import { Modal } from '@/shared/components/modal/modal'
 import { extractErrorMessage } from '@/shared/lib/api'
 import { useLeaveDetails } from '../api'
 import type { LeaveHistoryDTO, LeaveRequestDTO } from '../types'
-import { KIND_LABEL, STATUS_LABEL, STAGE_LABEL, TYPE_LABEL } from './leaves-helpers'
+import { KIND_LABEL, STATUS_LABEL, STAGE_LABEL } from './leaves-helpers'
+import { LEAVE_TYPE_LABELS } from '@agencyos/types'
 
 function timestamp(value: string | null) {
   return value
@@ -35,7 +36,7 @@ function display(value: string | number | boolean | null) {
   if (value === null) return 'Not set'
   if (typeof value === 'boolean') return value ? 'Yes' : 'No'
   const labels: Record<string, string> = {
-    ...TYPE_LABEL,
+    ...LEAVE_TYPE_LABELS,
     ...KIND_LABEL,
     ...STATUS_LABEL,
     FIRST: 'First half',
@@ -161,7 +162,7 @@ function RequestDetails({
           {STATUS_LABEL[r.status]}
           {r.stage ? ` · ${STAGE_LABEL[r.stage]}` : ''}
         </Field>
-        <Field label="Type">{r.type ? TYPE_LABEL[r.type] : 'Not assigned'}</Field>
+        <Field label="Type">{r.type ? LEAVE_TYPE_LABELS[r.type] : 'Not assigned'}</Field>
         <Field label="Kind">
           {KIND_LABEL[r.kind]}
           {r.half ? ` · ${display(r.half)}` : ''}

@@ -29,6 +29,7 @@ import {
 import { UpcomingMeetingAttendees } from './upcoming-meeting-attendees'
 import { MeetingHeaderActions, MeetingWorkspace } from './meeting-workspace'
 import { ExternalRecordingControls } from './external-recording-controls'
+import { usePolicy } from '@/shared/hooks/use-policy'
 
 interface UpcomingMeetingViewProps {
   meeting: MeetingInfo
@@ -266,6 +267,7 @@ export function UpcomingMeetingDetail({
   meeting: MeetingInfo
   source: string | null
 }) {
+  const { meetingEarlyJoinMinutes } = usePolicy()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const openHuddleLobby = useHuddleLobby()
@@ -303,7 +305,7 @@ export function UpcomingMeetingDetail({
     role: authUser?.role,
     createdById: meeting.createdById,
   })
-  const joinState = getUpcomingJoinState(meeting, now)
+  const joinState = getUpcomingJoinState(meeting, now, meetingEarlyJoinMinutes)
 
   function copyMeetingLink() {
     const link = meeting.meetingLink || window.location.href

@@ -6,6 +6,8 @@ import { MarkLeaveModal } from './mark-leave-modal'
 import { AddAttendanceModal } from './add-attendance-modal'
 import { todayLocalStr } from './date-helpers'
 import { ShiftPill } from '@/features/team/components/shift-pill'
+import { usePolicy } from '@/shared/hooks/use-policy'
+import { isoWeekdayOf } from '@agencyos/validation'
 
 function fmtHours(ms: number | undefined | null): string {
   if (ms == null) return '—'
@@ -20,13 +22,13 @@ function formatRange(weekStart: string, lastDay: string): string {
   return `${startMonth} ${start.getUTCDate()} – ${endMonth} ${end.getUTCDate()}, ${end.getUTCFullYear()}`
 }
 
-function formatDayHeader(dateStr: string): { label: string; isWeekend: boolean } {
+function formatDayHeader(dateStr: string, workingDays: number[]) {
   const d = new Date(dateStr + 'T00:00:00.000Z')
   const dow = d.getUTCDay()
   const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dow]
   return {
     label: `${weekday} ${d.getUTCMonth() + 1}/${d.getUTCDate()}`,
-    isWeekend: dow === 0 || dow === 6,
+    isWeekend: !workingDays.includes(dow || 7),
   }
 }
 
@@ -39,6 +41,7 @@ export function WeeklyView({
   onPrev: () => void
   onNext: () => void
 }) {
+  const { workingDays } = usePolicy()
   const role = useAuthStore((s) => s.user?.role)
   const isHr = role === 'HR' || role === 'OWNER'
   const { data, isLoading } = useTeamWeekly(weekStart)
@@ -99,7 +102,7 @@ export function WeeklyView({
                   <th className="py-2 px-4 font-medium text-muted">User</th>
                   <th className="py-2 px-4 font-medium text-muted">Shift</th>
                   {dayDates.map((d) => {
-                    const { label, isWeekend } = formatDayHeader(d)
+                    const { label, isWeekend } = formatDayHeader(d, workingDays)
                     return (
                       <th
                         key={d}
@@ -142,8 +145,7 @@ export function WeeklyView({
                       <ShiftPill shift={user.shift} nameOnly />
                     </td>
                     {days.map((d) => {
-                      const dow = new Date(d.date + 'T00:00:00.000Z').getUTCDay()
-                      const isWeekend = dow === 0 || dow === 6
+                      const isWeekend = !workingDays.includes(isoWeekdayOf(d.date))
                       const isLeave = d.status === 'ON_LEAVE' || d.leaveReason != null
                       const officeH = fmtHours(d.officeMs)
                       const remoteH = fmtHours(d.remoteMs)

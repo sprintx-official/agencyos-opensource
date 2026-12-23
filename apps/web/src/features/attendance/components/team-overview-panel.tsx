@@ -4,6 +4,8 @@ import { useTeamDaily, useTeamWeekly } from '../api'
 import type { TeamDailySummary, TeamWeeklyDTO } from '../types'
 import { TodayAttendanceCard } from './attendance-summary-cards'
 import { localDateStr } from './date-helpers'
+import { usePolicy } from '@/shared/hooks/use-policy'
+import { isoWeekdayOf } from '@agencyos/validation'
 
 const EMPTY_SUMMARY: TeamDailySummary = {
   totalStrength: 0,
@@ -34,11 +36,6 @@ function shortDay(dateStr: string): string {
 
 function dayOfMonth(dateStr: string): number {
   return Number(dateStr.slice(8, 10))
-}
-
-function isWeekendDate(dateStr: string): boolean {
-  const dow = new Date(dateStr + 'T00:00:00').getDay()
-  return dow === 0 || dow === 6
 }
 
 function weekRangeLabel(weekStart: string): string {
@@ -74,6 +71,7 @@ export function TeamSideWidgets() {
 }
 
 function TrendsPanel({ today }: { today: string }) {
+  const { workingDays } = usePolicy()
   const currentWeekStart = weekStartFromDate(new Date())
   const [weekStart, setWeekStart] = useState(currentWeekStart)
   const { data: weekly } = useTeamWeekly(weekStart)
@@ -81,7 +79,7 @@ function TrendsPanel({ today }: { today: string }) {
 
   const weekDays = weekly?.users[0]?.days.map((d) => d.date) ?? []
   const rates = weekDays.map((d) => weeklyRate(weekly?.users ?? [], d))
-  const weekdayRates = rates.filter((_, i) => !isWeekendDate(weekDays[i]))
+  const weekdayRates = rates.filter((_, i) => workingDays.includes(isoWeekdayOf(weekDays[i])))
   const avg = weekdayRates.length
     ? Math.round((weekdayRates.reduce((a, b) => a + b, 0) / weekdayRates.length) * 1000) / 10
     : 0
@@ -155,6 +153,7 @@ interface WeekChartProps {
 }
 
 function WeekChart({ days, rates, today }: WeekChartProps) {
+  const { workingDays } = usePolicy()
   if (days.length === 0) {
     return (
       <div className="mt-5 h-32 flex items-center justify-center text-xs text-muted">
@@ -183,7 +182,7 @@ function WeekChart({ days, rates, today }: WeekChartProps) {
           {days.map((dateStr, i) => {
             const rate = rates[i]
             const isToday = dateStr === today
-            const weekend = isWeekendDate(dateStr)
+            const weekend = !workingDays.includes(isoWeekdayOf(dateStr))
             const pct = Math.round(rate * 100)
             return (
               <div key={dateStr} className="relative flex h-full flex-col justify-end items-center">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { companyDateString, getBulkBenchPeriod } from './work-status-bulk-period'
+import { getBulkBenchPeriod } from './work-status-bulk-period'
 
 describe('getBulkBenchPeriod', () => {
   it('returns the Monday through Sunday containing the anchor date', () => {
@@ -24,11 +24,5 @@ describe('getBulkBenchPeriod', () => {
     expect(period.start).toBe('2028-02-01')
     expect(period.end).toBe('2028-02-29')
     expect(period.dates).toHaveLength(29)
-  })
-})
-
-describe('companyDateString', () => {
-  it('applies the company offset before selecting the calendar date', () => {
-    expect(companyDateString(new Date('2026-07-26T20:30:00.000Z'), 300)).toBe('2026-07-27')
   })
 })

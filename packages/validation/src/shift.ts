@@ -6,7 +6,7 @@ const baseShiftFields = {
   name: z.string().trim().min(1).max(60),
   startTime: z.string().regex(HHMM, 'Expected HH:mm'),
   endTime: z.string().regex(HHMM, 'Expected HH:mm'),
-  graceMinutes: z.number().int().min(0).max(120),
+  graceMinutes: z.number().int().min(0).max(120).nullable(),
   workingDays: z
     .array(z.number().int().min(1).max(7))
     .nonempty()
@@ -21,8 +21,8 @@ export const createShiftSchema = z
     name: baseShiftFields.name,
     startTime: baseShiftFields.startTime,
     endTime: baseShiftFields.endTime,
-    graceMinutes: baseShiftFields.graceMinutes.default(20),
-    workingDays: baseShiftFields.workingDays.default([1, 2, 3, 4, 5]),
+    graceMinutes: baseShiftFields.graceMinutes.default(null),
+    workingDays: baseShiftFields.workingDays.optional(),
     isActive: baseShiftFields.isActive.default(true),
   })
   .refine(orderRule, { path: ['endTime'], message: 'endTime must be after startTime' })

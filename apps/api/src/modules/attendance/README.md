@@ -3,6 +3,8 @@
 Per-user check-in/out, BRB/Back with office/remote location per segment.
 HR/OWNER team views (Daily/Weekly/Monthly) and missed-checkout fix flow.
 
+The time zone, working days, grace period and reminder timing are company rules (`../policy/README.md`). A shift with a blank grace period follows the company one.
+
 Files:
 
 - `attendance.router.ts` — routes under `/api/v1/attendance` (self, team views for HR/OWNER, HR edits, leave marks); mounts the tracking and yearly sub-routers

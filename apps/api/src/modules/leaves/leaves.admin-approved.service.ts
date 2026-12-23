@@ -9,10 +9,10 @@ import type {
 import { prisma } from '../../shared/lib/prisma'
 import {
   anniversaryAllocations,
-  anniversaryLeaveEnabled,
   lockAnniversaryAllocations,
   periodForLeave,
 } from './leave-anniversary-allocation'
+import { anniversaryLeaveEnabled, assertLeaveTypeEnabled, defaultQuota } from './leave-rules'
 import { LeaveError } from './leaves.service'
 import { leaveRequestInclude, toRequestDTO } from './leaves.dto'
 import { deductedDaysByType, yearBounds } from './leave-deduction.service'
@@ -116,7 +116,7 @@ async function remainingForType(
     }),
     deductedDaysByType(tx, userId, from, to, type),
   ])
-  const allocated = Number(allocation?.totalDays ?? 0)
+  const allocated = Number(allocation?.totalDays ?? defaultQuota(type, from, to))
   const consumed = Math.max(
     0,
     Number(used._sum.totalDays ?? 0) +
@@ -157,6 +157,7 @@ async function buildApprovedValues(
   tx: Prisma.TransactionClient,
   input: AdminApprovedLeaveInput,
   excludeRequestId?: string,
+  keptType?: AttendanceLeaveReason | null,
 ) {
   const startDate = parseLeaveDate(input.startDate)
   const endDate = parseLeaveDate(input.endDate)
@@ -167,6 +168,8 @@ async function buildApprovedValues(
   const normalized = await normalizeShortPolicy(tx, input, excludeRequestId)
   const totalDays = totalDaysForKind(normalized.kind, startDate, endDate)
   const type = normalized.kind === 'SHORT' ? null : input.type
+  // Editing a leave keeps its type even if that type has since been switched off.
+  if (type && type !== keptType) assertLeaveTypeEnabled(type, startDate)
   let remaining = 0
   if (type) {
     if (period) {
@@ -259,7 +262,8 @@ export async function createApprovedLeave(
   input: AdminApprovedLeaveInput,
 ): Promise<LeaveRequestDTO> {
   const row = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
-    if (anniversaryLeaveEnabled()) await lockAnniversaryAllocations(tx, input.userId)
+    if (anniversaryLeaveEnabled(parseLeaveDate(input.startDate)))
+      await lockAnniversaryAllocations(tx, input.userId)
     const values = await buildApprovedValues(tx, input)
     await assertNoOverlap(tx, input.userId, values.startDate, values.endDate)
     const request = await tx.leaveRequest.create({
@@ -300,7 +304,8 @@ export async function updateApprovedLeave(
   input: AdminApprovedLeaveInput,
 ): Promise<LeaveRequestDTO> {
   const row = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
-    if (anniversaryLeaveEnabled()) await lockAnniversaryAllocations(tx, input.userId)
+    if (anniversaryLeaveEnabled(parseLeaveDate(input.startDate)))
+      await lockAnniversaryAllocations(tx, input.userId)
     const existing = await tx.leaveRequest.findUnique({ where: { id: requestId } })
     if (!existing) throw new LeaveError('NOT_FOUND', 'Request not found')
     if (existing.status !== 'APPROVED') {
@@ -309,7 +314,7 @@ export async function updateApprovedLeave(
     if (existing.userId !== input.userId) {
       throw new LeaveError('USER_MISMATCH', 'Request does not belong to this employee')
     }
-    const values = await buildApprovedValues(tx, input, requestId)
+    const values = await buildApprovedValues(tx, input, requestId, existing.type)
     await assertNoOverlap(tx, input.userId, values.startDate, values.endDate, requestId)
     await deleteLinkedAttendance(tx, requestId, values.kind)
     const request = await tx.leaveRequest.update({

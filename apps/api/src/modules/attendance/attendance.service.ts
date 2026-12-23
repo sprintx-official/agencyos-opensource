@@ -1,7 +1,8 @@
 import { Prisma, type AttendanceLocation } from '@prisma/client'
 import { prisma } from '../../shared/lib/prisma'
 import { aggregate } from './attendance.aggregate'
-import { computeLate, COMPANY_TZ_OFFSET_MINUTES } from './shift.service'
+import { computeLate } from './shift.service'
+import { companyParts } from '../../shared/lib/policy'
 import type { AttendanceRecordDTO, LeaveKind } from '@agencyos/types'
 import { isUniqueViolation } from '../_shared/prisma-errors'
 
@@ -25,9 +26,8 @@ type SelfRecordWithRelations = Prisma.AttendanceRecordGetPayload<{
 }>
 
 export function todayLocalDate(now: Date = new Date()): Date {
-  // shift by the company offset, not server TZ, to match computeLate's day math
-  const local = new Date(now.getTime() + COMPANY_TZ_OFFSET_MINUTES * 60_000)
-  return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()))
+  // the company's calendar day, not the server's, to match computeLate's day math
+  return new Date(`${companyParts(now).date}T00:00:00.000Z`)
 }
 
 export function toDTO(r: RecordWithRelations | SelfRecordWithRelations): AttendanceRecordDTO {

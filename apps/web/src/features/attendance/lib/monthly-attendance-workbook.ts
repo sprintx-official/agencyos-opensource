@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from 'fflate'
-import { exportLegend, type AttendanceExport, type ExportCell } from './monthly-attendance-export'
+import type { AttendanceExport, ExportCell } from './monthly-attendance-export'
 
 const ns = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const relNs = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
@@ -81,7 +81,9 @@ export function monthlyAttendanceWorkbook(report: AttendanceExport): Uint8Array 
     'xl/styles.xml': styles(),
     'xl/worksheets/sheet1.xml': worksheet(report.rows, report.dateCount),
     'xl/worksheets/sheet2.xml': worksheet(
-      exportLegend.map((row, index) => row.map((value) => ({ value, style: index === 0 ? 1 : 0 }))),
+      report.legend.map((row, index) =>
+        row.map((value) => ({ value, style: index === 0 ? 1 : 0 })),
+      ),
     ),
   }
   return zipSync(

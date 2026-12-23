@@ -4,6 +4,7 @@ import { signAvatarUrl } from '../../shared/lib/avatar'
 import { getIO } from '../../shared/socket'
 import { ringUserIds } from '../../shared/socket/call-broadcast'
 import { ensureScheduledHuddleCore } from './scheduled-huddle-core.service'
+import { currentPolicy } from '../../shared/lib/policy'
 
 export class ScheduledMeetingHuddleError extends Error {
   constructor(
@@ -33,7 +34,7 @@ function canJoinScheduledMeetingWindow(
   input: { startTime: Date; endTime: Date },
   now = new Date(),
 ): boolean {
-  const earlyJoinMs = 15 * 60 * 1000
+  const earlyJoinMs = currentPolicy().meetingEarlyJoinMinutes * 60 * 1000
   return (
     now.getTime() >= input.startTime.getTime() - earlyJoinMs &&
     now.getTime() <= input.endTime.getTime()

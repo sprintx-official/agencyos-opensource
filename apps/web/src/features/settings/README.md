@@ -17,4 +17,5 @@ Per-user settings page plus owner-level integration cards.
 - Everyone: profile, personal information, personal access tokens (security section and edit form hidden on mobile)
 - Non-clients: Microsoft Teams connection
 - OWNER and BUILDER: GitHub
+- OWNER and HR: company rules (`components/company-rules/`, `hooks/use-policy-admin.ts`)
 - OWNER: file extraction (`features/file-intelligence`)

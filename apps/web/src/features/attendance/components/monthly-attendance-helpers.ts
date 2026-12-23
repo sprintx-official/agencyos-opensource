@@ -1,11 +1,5 @@
 import type { TeamMonthlyDay, TeamMonthlyDayState } from '../types'
-
-const LEAVE_LABEL = {
-  SICK: 'Sick',
-  CASUAL: 'Casual',
-  ANNUAL: 'Annual',
-  OTHER: 'Other',
-} as const
+import { LEAVE_TYPE_LABELS } from '@agencyos/types'
 
 const DAY_TONE: Record<TeamMonthlyDayState, string> = {
   HOLIDAY: 'bg-cyan-200 text-cyan-950',
@@ -52,7 +46,9 @@ export function dayStatusLabel(day: TeamMonthlyDay): string {
     case 'LATE':
       return `Late by ${formatMinutes(day.record?.lateMinutes ?? 0)}`
     case 'LEAVE':
-      return day.record?.leaveReason ? `${LEAVE_LABEL[day.record.leaveReason]} leave` : 'Leave'
+      return day.record?.leaveReason
+        ? `${LEAVE_TYPE_LABELS[day.record.leaveReason]} leave`
+        : 'Leave'
     case 'ABSENT':
       return 'Absent'
     case 'MISSED_CHECKOUT':

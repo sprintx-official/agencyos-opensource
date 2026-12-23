@@ -5,6 +5,9 @@ import type {
   LeaveAllocationDTO,
   LeavePeriodDTO,
 } from '@agencyos/types'
+import { LEAVE_TYPES } from '@agencyos/types'
+import { anniversaryLeaveEnabled, defaultQuota } from './leave-rules'
+import { todayLocalDate } from '../attendance/attendance.service'
 import { prisma } from '../../shared/lib/prisma'
 import { LeaveError } from './leave-error'
 import {
@@ -16,12 +19,6 @@ import {
 import { toAllocationDTO } from './leaves.dto'
 import { deductedDaysByType } from './leave-deduction.service'
 import { parseLeaveDate } from './leaves.policy'
-
-const LEAVE_TYPES: AttendanceLeaveReason[] = ['SICK', 'CASUAL', 'ANNUAL', 'OTHER']
-
-export function anniversaryLeaveEnabled(): boolean {
-  return process.env.LEAVE_ANNIVERSARY_ENABLED === 'true'
-}
 
 export async function resolveAnniversaryPeriod(
   db: Prisma.TransactionClient,
@@ -44,7 +41,7 @@ export async function periodForLeave(
   start: Date,
   end: Date,
 ): Promise<LeavePeriod | undefined> {
-  const period = anniversaryLeaveEnabled()
+  const period = anniversaryLeaveEnabled(start)
     ? await resolveAnniversaryPeriod(db, userId, start)
     : undefined
   assertInLeavePeriod(start, end, period)
@@ -107,9 +104,9 @@ export async function anniversaryAllocations(
           userId,
           year,
           type,
-          totalDays: 0,
+          totalDays: defaultQuota(type, period.start, period.end),
           used: computed,
-          remaining: 0 - computed,
+          remaining: defaultQuota(type, period.start, period.end) - computed,
           note: null,
         }
   })
@@ -122,7 +119,7 @@ export async function listAnniversaryAllocations(
   const period = await resolveAnniversaryPeriod(prisma, userId, date)
   return {
     ...leavePeriodDTO(period),
-    active: anniversaryLeaveEnabled(),
+    active: anniversaryLeaveEnabled(todayLocalDate()),
     allocations: await anniversaryAllocations(prisma, userId, period),
   }
 }

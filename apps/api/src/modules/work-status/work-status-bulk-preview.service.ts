@@ -9,9 +9,9 @@ import type {
 } from '@agencyos/types'
 import type { BulkBenchPreviewInput } from '@agencyos/validation'
 import { prisma } from '../../shared/lib/prisma'
-import { COMPANY_TZ_OFFSET_MINUTES } from '../attendance/shift.service'
+import { companyParts } from '../../shared/lib/policy'
 import { formatBenchDuration, remainingBenchHours } from './work-status-capacity'
-import { companyDateString } from './work-status-bulk-period'
+import {} from './work-status-bulk-period'
 import { resolveBulkBenchContext, type WorkStatusActor } from './work-status-bulk-context'
 import { canReviewBenchRequest } from './work-status-permissions'
 import { syncWorkDayStatus, WorkStatusError } from './work-status.service'
@@ -259,7 +259,7 @@ export async function previewBulkBench(
   input: BulkBenchPreviewInput,
 ): Promise<BulkBenchPreview> {
   const context = await resolveBulkBenchContext(actor, input)
-  const today = companyDateString(new Date(), COMPANY_TZ_OFFSET_MINUTES)
+  const today = companyParts(new Date()).date
   const rows =
     input.action === 'APPROVE'
       ? await previewApprovals(

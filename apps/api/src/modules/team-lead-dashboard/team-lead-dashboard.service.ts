@@ -1,6 +1,8 @@
 import type { Prisma } from '@prisma/client'
 import type { TeamInfo, UserPublic } from '@agencyos/types'
 import { prisma } from '../../shared/lib/prisma'
+import { isoWeekdayOf } from '@agencyos/validation'
+import { policyOn } from '../../shared/lib/policy'
 import { USER_PUBLIC_SELECT } from '../../shared/lib/prisma-selects'
 import { getTeamMemberIds } from '../teams/teams.service'
 import { accessibleTaskWhere } from '../tasks/tasks.service'
@@ -108,16 +110,24 @@ export function range(period: DashboardPeriod, date: Date): { start: Date; end: 
   return { start, end }
 }
 
-export function workingDays(period: DashboardPeriod, date: Date): number {
+function workingDates(period: DashboardPeriod, date: Date): string[] {
   const { start, end } = range(period, date)
-  let count = 0
+  const dates: string[] = []
   const cursor = new Date(start)
   while (cursor < end) {
-    const day = cursor.getUTCDay()
-    if (day !== 0 && day !== 6) count += 1
+    const day = cursor.toISOString().slice(0, 10)
+    if (policyOn(day).workingDays.includes(isoWeekdayOf(day))) dates.push(day)
     cursor.setUTCDate(cursor.getUTCDate() + 1)
   }
-  return count
+  return dates
+}
+
+export function workingDays(period: DashboardPeriod, date: Date): number {
+  return workingDates(period, date).length
+}
+
+export function workingHoursPerPerson(period: DashboardPeriod, date: Date): number {
+  return workingDates(period, date).reduce((sum, day) => sum + policyOn(day).standardHoursPerDay, 0)
 }
 
 export function effectiveMemberIds(memberIds: string[], memberId?: string): string[] {

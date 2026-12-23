@@ -9,6 +9,8 @@ import {
 } from '../bulk-bench-state'
 import { BulkBenchCell } from './bulk-bench-cell'
 import { formatDuration } from './duration-fields'
+import { usePolicy } from '@/shared/hooks/use-policy'
+import { isoWeekdayOf } from '@agencyos/validation'
 
 interface BulkBenchOverviewTableProps {
   action: BulkBenchAction
@@ -29,17 +31,13 @@ function dateHeading(date: string): { weekday: string; day: string } {
   }
 }
 
-function isWeekend(date: string): boolean {
-  const day = new Date(`${date}T00:00:00.000Z`).getUTCDay()
-  return day === 0 || day === 6
-}
-
 export function BulkBenchOverviewTable({
   action,
   preview,
   selection,
   onSelectionChange,
 }: BulkBenchOverviewTableProps) {
+  const { workingDays } = usePolicy()
   const table = buildBulkBenchTable(preview)
 
   if (table.rows.length === 0) {
@@ -68,7 +66,7 @@ export function BulkBenchOverviewTable({
               <th
                 key={date}
                 className={`sticky top-0 z-20 min-w-28 border-l border-border/50 bg-surface px-2 py-2 text-center font-semibold ${
-                  isWeekend(date) ? 'text-muted/40' : ''
+                  !workingDays.includes(isoWeekdayOf(date)) ? 'text-muted/40' : ''
                 }`}
               >
                 <span className="block">{heading.weekday}</span>

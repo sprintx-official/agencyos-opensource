@@ -6,6 +6,7 @@ import {
   shiftMonth,
   type MonthDayInfo,
 } from './meeting-schedule-values'
+import { usePolicy } from '@/shared/hooks/use-policy'
 
 interface Props {
   month: string
@@ -55,7 +56,8 @@ export function MeetingScheduleMonthView({
   onCreateScheduleException,
   onDeleteScheduleException,
 }: Props) {
-  const days = getMonthDays(month)
+  const rules = usePolicy()
+  const days = getMonthDays(month, undefined, rules)
   const groupedExceptions = groupScheduleExceptionsByDate(exceptions)
   const selectedSchedule =
     schedules.find((schedule) => schedule.id === selectedScheduleId) ?? schedules[0] ?? null

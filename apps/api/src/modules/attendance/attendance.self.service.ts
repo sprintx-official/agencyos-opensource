@@ -1,4 +1,6 @@
 import { attendanceHolidays } from './attendance-holidays.service'
+import { isoWeekdayOf } from '@agencyos/validation'
+import { policyOn } from '../../shared/lib/policy'
 import { prisma } from '../../shared/lib/prisma'
 import { attendanceRecordInclude, toDTO } from './attendance.service'
 import type {
@@ -8,17 +10,23 @@ import type {
   MyWeeklyAttendanceDTO,
 } from '@agencyos/types'
 
+function isWorkingDate(date: string): boolean {
+  return policyOn(date).workingDays.includes(isoWeekdayOf(date))
+}
+
+function countWorkingDays(start: Date, end: Date): number {
+  let count = 0
+  for (let ms = start.getTime(); ms < end.getTime(); ms += 86_400_000) {
+    if (isWorkingDate(new Date(ms).toISOString().slice(0, 10))) count++
+  }
+  return count
+}
+
 function monthBounds(monthStr: string): { start: Date; end: Date; workingDays: number } {
   const [yr, mo] = monthStr.split('-').map(Number)
   const start = new Date(Date.UTC(yr, mo - 1, 1))
   const end = new Date(Date.UTC(yr, mo, 1))
-  const daysInMonth = new Date(Date.UTC(yr, mo, 0)).getUTCDate()
-  let workingDays = 0
-  for (let d = 1; d <= daysInMonth; d++) {
-    const dow = new Date(Date.UTC(yr, mo - 1, d)).getUTCDay()
-    if (dow !== 0 && dow !== 6) workingDays++
-  }
-  return { start, end, workingDays }
+  return { start, end, workingDays: countWorkingDays(start, end) }
 }
 
 function emptyLeaves(): MyMonthlyLeaveBreakdown {
@@ -84,10 +92,10 @@ export async function getMyMonth(
     stats: aggregateStats(
       records,
       workingDays -
-        holidays.reduce((sum, holiday) => {
-          const dow = new Date(`${holiday.date}T00:00:00Z`).getUTCDay()
-          return sum + (dow !== 0 && dow !== 6 ? holiday.days : 0)
-        }, 0),
+        holidays.reduce(
+          (sum, holiday) => sum + (isWorkingDate(holiday.date) ? holiday.days : 0),
+          0,
+        ),
       new Map(holidays.map((holiday) => [holiday.date, holiday.days])),
     ),
   }
@@ -97,12 +105,7 @@ function weekBounds(weekStartStr: string): { start: Date; end: Date; workingDays
   const [y, m, d] = weekStartStr.split('-').map(Number)
   const start = new Date(Date.UTC(y, m - 1, d))
   const end = new Date(Date.UTC(y, m - 1, d + 7))
-  let workingDays = 0
-  for (let i = 0; i < 7; i++) {
-    const dow = new Date(Date.UTC(y, m - 1, d + i)).getUTCDay()
-    if (dow !== 0 && dow !== 6) workingDays++
-  }
-  return { start, end, workingDays }
+  return { start, end, workingDays: countWorkingDays(start, end) }
 }
 
 export async function getMyWeek(
@@ -123,10 +126,10 @@ export async function getMyWeek(
     stats: aggregateStats(
       records,
       workingDays -
-        holidays.reduce((sum, holiday) => {
-          const dow = new Date(`${holiday.date}T00:00:00Z`).getUTCDay()
-          return sum + (dow !== 0 && dow !== 6 ? holiday.days : 0)
-        }, 0),
+        holidays.reduce(
+          (sum, holiday) => sum + (isWorkingDate(holiday.date) ? holiday.days : 0),
+          0,
+        ),
       new Map(holidays.map((holiday) => [holiday.date, holiday.days])),
     ),
   }

@@ -16,3 +16,7 @@ export const canListAccounts = (role: UserRole | undefined) =>
 /** GET /projects/:id/deliverables */
 export const canListDeliverables = (role: UserRole | undefined) =>
   canListAccounts(role) || role === 'BUILDER'
+
+/** PATCH /policy */
+export const canManagePolicy = (role: UserRole | string | undefined) =>
+  role === 'OWNER' || role === 'HR'

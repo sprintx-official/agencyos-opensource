@@ -1029,6 +1029,16 @@ async function main() {
       createdById: me,
     })),
   )
+  // One past change, ending on the default, so the company rules history is not empty.
+  await insert(db.policyVersion, [
+    {
+      id: id('policy:grace'),
+      effectiveFrom: day(-90),
+      changes: { defaultGraceMinutes: 20 },
+      previous: { defaultGraceMinutes: 15 },
+      createdById: u('hr'),
+    },
+  ])
   const tracked = [...STAFF.filter((k) => k !== 'owner').map(u), me]
   const LEAVE_TYPES = ['SICK', 'CASUAL', 'ANNUAL'] as const
   await insert(

@@ -1,18 +1,5 @@
 import { addDaysDateOnly, formatDateOnly } from '@/shared/lib/date-only'
-import type {
-  AttendanceLeaveReason,
-  LeaveKind,
-  LeavePeriodDTO,
-  LeaveStage,
-  LeaveStatus,
-} from '../types'
-
-export const TYPE_LABEL: Record<AttendanceLeaveReason, string> = {
-  SICK: 'Sick',
-  CASUAL: 'Casual',
-  ANNUAL: 'Annual',
-  OTHER: 'Other',
-}
+import type { LeaveKind, LeavePeriodDTO, LeaveStage, LeaveStatus } from '../types'
 
 export const KIND_LABEL: Record<LeaveKind, string> = {
   FULL_DAY: 'Full day',

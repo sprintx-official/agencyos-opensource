@@ -1,10 +1,10 @@
 import { Prisma, type LeaveStatus } from '@prisma/client'
 import { prisma } from '../../shared/lib/prisma'
 import type { AttendanceLeaveReason, LeaveAllocationDTO, LeaveRequestDTO } from '@agencyos/types'
+import { LEAVE_TYPES } from '@agencyos/types'
+import { defaultQuota } from './leave-rules'
 import { leaveRequestInclude, toAllocationDTO, toRequestDTO } from './leaves.dto'
 import { deductedDaysByType, yearBounds } from './leave-deduction.service'
-
-const LEAVE_TYPES: AttendanceLeaveReason[] = ['SICK', 'CASUAL', 'ANNUAL', 'OTHER']
 
 interface UpsertAllocationInput {
   userId: string
@@ -109,9 +109,9 @@ export async function listAllocations(userId: string, year: number): Promise<Lea
         userId,
         year,
         type,
-        totalDays: 0,
+        totalDays: defaultQuota(type, from, to),
         used,
-        remaining: -used,
+        remaining: defaultQuota(type, from, to) - used,
         note: null,
       })
     }

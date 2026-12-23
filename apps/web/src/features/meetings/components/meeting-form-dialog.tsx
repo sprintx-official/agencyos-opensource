@@ -54,6 +54,7 @@ import {
   toMeetingAttendeeInputs,
   type MeetingParticipantDraft,
 } from './meeting-participant-values'
+import { usePolicy } from '@/shared/hooks/use-policy'
 
 interface MeetingFormDialogProps {
   open: boolean
@@ -88,13 +89,14 @@ export function MeetingFormDialog({
   defaultAttendees,
 }: MeetingFormDialogProps) {
   const isEdit = !!meeting
+  const rules = usePolicy()
   const queryClient = useQueryClient()
   const role = useAuthStore((state) => state.user?.role)
   const canRepeat =
     !isEdit && !defaultAccountId && !defaultProjectId && canCreateMeetingSchedule({ role })
   const canCreateOneOff = canCreateManualMeeting({ role })
   const [repeat, setRepeat] = useState(false)
-  const [recurrence, setRecurrence] = useState(getInitialMeetingRecurrence)
+  const [recurrence, setRecurrence] = useState(() => getInitialMeetingRecurrence(rules))
   const isRepeating = canRepeat && (repeat || !canCreateOneOff)
   const { data: teams = [] } = useTeamsQuery(open && isRepeating)
   const [form, setForm] = useState(defaultForm)
@@ -116,7 +118,7 @@ export function MeetingFormDialog({
         setParticipants(meetingAttendeesToDrafts(meeting.attendees ?? [], meeting.accountId ?? ''))
       } else {
         setRepeat(false)
-        setRecurrence(getInitialMeetingRecurrence())
+        setRecurrence(getInitialMeetingRecurrence(rules))
         setForm({
           ...defaultForm,
           startTime: defaultStartTime ? toLocalDatetimeValue(defaultStartTime) : '',
@@ -127,7 +129,16 @@ export function MeetingFormDialog({
         setParticipants([])
       }
     }
-  }, [open, meeting, isEdit, defaultStartTime, defaultEndTime, defaultProjectId, defaultAccountId])
+  }, [
+    open,
+    meeting,
+    isEdit,
+    defaultStartTime,
+    defaultEndTime,
+    defaultProjectId,
+    defaultAccountId,
+    rules,
+  ])
   const { data: clients = [] } = useMeetingClients(open)
   const { data: projects = [] } = useMeetingProjects(open)
   const { data: users = [] } = useMeetingUsers(open)
@@ -367,8 +378,8 @@ export function MeetingFormDialog({
               />
             )}
             <p className="text-xs text-muted">
-              In-app reminder 15 minutes before the meeting for the organizer and internal
-              attendees.
+              In-app reminder {rules.meetingReminderMinutes} minutes before the meeting for the
+              organizer and internal attendees.
             </p>
           </form>
         </div>

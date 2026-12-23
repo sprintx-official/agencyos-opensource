@@ -561,6 +561,8 @@ enum PortfolioVisibility {
 // ─── Models ──────────────────────────────────────────────
 
 model User {
+  policyChanges       PolicyVersion[] @relation("PolicyAuthor")
+  policyCancellations PolicyVersion[] @relation("PolicyCanceller")
   teamsConnection   TeamsConnection?
   teamsOAuthStates  TeamsOAuthState[]
   attendanceTracked Boolean           @default(true)
@@ -3122,7 +3124,7 @@ model Shift {
   name         String
   startTime    String // "HH:mm" in company timezone
   endTime      String
-  graceMinutes Int      @default(20)
+  graceMinutes Int?
   workingDays  Int[]    @default([1, 2, 3, 4, 5])
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
@@ -3718,4 +3720,22 @@ model TeamsMessage {
   @@unique([chatId, externalId])
   @@index([chatId, sentAt])
   @@map("teams_messages")
+}
+
+// Append-only history of company rule changes. A date's rules are the defaults with every
+// non-cancelled change effective on or before it applied in (effectiveFrom, createdAt) order.
+model PolicyVersion {
+  id            String    @id @default(uuid())
+  effectiveFrom DateTime  @db.Date
+  changes       Json
+  previous      Json
+  createdById   String
+  createdBy     User      @relation("PolicyAuthor", fields: [createdById], references: [id])
+  createdAt     DateTime  @default(now())
+  cancelledAt   DateTime?
+  cancelledById String?
+  cancelledBy   User?     @relation("PolicyCanceller", fields: [cancelledById], references: [id])
+
+  @@index([effectiveFrom, createdAt])
+  @@map("policy_versions")
 }

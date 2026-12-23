@@ -8,6 +8,7 @@ import type {
   TeamMonthlyDayState,
   TeamMonthlySummary,
 } from '@agencyos/types'
+import { LEAVE_KIND_DAYS } from '@agencyos/types'
 
 interface MonthlyShiftInput {
   startTime: string
@@ -127,7 +128,7 @@ export function buildMonthlyAttendance({
     if (baseState === 'ABSENT') summary.absent += 1 - holidayDays
 
     if (leave && scheduled) {
-      const weight = leave.kind === 'HALF_DAY' ? 0.5 : leave.kind === 'SHORT' ? 0.25 : 1
+      const weight = LEAVE_KIND_DAYS[leave.kind]
       const key = leave.type?.toLowerCase() as keyof Omit<MyMonthlyLeaveBreakdown, 'total'>
       if (key && key in summary.leaves) summary.leaves[key] += weight
       else summary.leaves.other += weight

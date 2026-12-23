@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client'
 import { AttendanceConflictError, todayLocalDate } from './attendance.service'
 import { computeLate } from './shift.service'
+import { companyParts } from '../../shared/lib/policy'
 
 export async function logEdit(
   tx: Prisma.TransactionClient,
@@ -46,7 +47,8 @@ export function assertWithinLocalDay(
   checkedInAt: Date,
   checkedOutAt: Date | null,
 ): void {
-  const onDate = (t: Date) => todayLocalDate(t).getTime() === date.getTime()
+  const day = date.toISOString().slice(0, 10)
+  const onDate = (t: Date) => companyParts(t).date === day
   if (!onDate(checkedInAt) || (checkedOutAt && !onDate(checkedOutAt))) {
     throw new AttendanceConflictError(
       'INVALID_TIME_RANGE',

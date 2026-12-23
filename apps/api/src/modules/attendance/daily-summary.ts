@@ -6,7 +6,8 @@ import type {
   TeamDailySummary,
   UserSummary,
 } from '@agencyos/types'
-import { COMPANY_TZ_OFFSET_MINUTES } from './shift.service'
+import { isoWeekdayOf } from '@agencyos/validation'
+import { companyParts } from '../../shared/lib/policy'
 
 export interface DailyRosterRowInput {
   holiday?: AttendanceHolidayDay | null
@@ -16,30 +17,17 @@ export interface DailyRosterRowInput {
   record: AttendanceRecordDTO | null
 }
 
-function isoWeekday(date: string): number {
-  const day = new Date(`${date}T00:00:00.000Z`).getUTCDay()
-  return day === 0 ? 7 : day
-}
-
-function companyClock(now: Date): { date: string; time: string } {
-  const local = new Date(now.getTime() + COMPANY_TZ_OFFSET_MINUTES * 60_000)
-  return {
-    date: local.toISOString().slice(0, 10),
-    time: local.toISOString().slice(11, 16),
-  }
-}
-
 function missingState(
   date: string,
   source: DailyRosterRowInput,
   now: Date,
 ): TeamDailyPresenceState {
   if (source.holiday?.days === 1) return 'ON_HOLIDAY'
-  if (!source.user.shift || !source.shiftWorkingDays?.includes(isoWeekday(date))) {
+  if (!source.user.shift || !source.shiftWorkingDays?.includes(isoWeekdayOf(date))) {
     return 'UNSCHEDULED'
   }
 
-  const current = companyClock(now)
+  const current = companyParts(now)
   if (date > current.date) return 'UPCOMING_SHIFT'
   if (date < current.date) return 'OVERDUE'
   return source.user.shift.startTime > current.time ? 'UPCOMING_SHIFT' : 'OVERDUE'

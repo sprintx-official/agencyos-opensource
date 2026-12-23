@@ -56,9 +56,6 @@ export const applyLeaveSchema = z
         if (durMin <= 0) {
           ctx.addIssue({ code: 'custom', message: 'SHORT shortEnd must be after shortStart' })
         }
-        if (durMin > 120) {
-          ctx.addIssue({ code: 'custom', message: 'SHORT leave cannot exceed 2 hours' })
-        }
       }
     }
   })
