@@ -3,7 +3,7 @@ export interface ShiftDTO {
   name: string
   startTime: string
   endTime: string
-  graceMinutes: number
+  graceMinutes: number | null
   workingDays: number[]
   isActive: boolean
   createdAt: string

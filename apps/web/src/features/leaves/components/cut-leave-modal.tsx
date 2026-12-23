@@ -7,12 +7,9 @@ import { extractErrorMessage } from '@/shared/lib/api'
 import { useEmployees } from '@/features/employees/api/employees'
 import { useCreateLeaveDeduction } from '../api'
 import type { AttendanceLeaveReason } from '../types'
-import { TYPE_LABEL } from './leaves-helpers'
-
-const TYPE_OPTIONS = (['ANNUAL', 'CASUAL', 'SICK', 'OTHER'] as const).map((value) => ({
-  value,
-  label: TYPE_LABEL[value],
-}))
+import { LEAVE_TYPE_LABELS } from '@agencyos/types'
+import { LEAVE_TYPES } from '@agencyos/types'
+import { usePolicy } from '@/shared/hooks/use-policy'
 
 function todayStr(): string {
   const d = new Date()
@@ -28,7 +25,13 @@ export function CutLeaveModal({ onClose, initialUserId = '' }: Props) {
   const { data: employees } = useEmployees()
   const create = useCreateLeaveDeduction()
   const [userId, setUserId] = useState(initialUserId)
-  const [type, setType] = useState<AttendanceLeaveReason>('ANNUAL')
+  const { enabledLeaveTypes } = usePolicy()
+  const [type, setType] = useState<AttendanceLeaveReason>(
+    enabledLeaveTypes.includes('ANNUAL') ? 'ANNUAL' : enabledLeaveTypes[0],
+  )
+  const typeOptions = LEAVE_TYPES.filter((value) => enabledLeaveTypes.includes(value)).map(
+    (value) => ({ value, label: LEAVE_TYPE_LABELS[value] }),
+  )
   const [days, setDays] = useState('1')
   const [date, setDate] = useState(todayStr())
   const [reason, setReason] = useState('')
@@ -47,7 +50,7 @@ export function CutLeaveModal({ onClose, initialUserId = '' }: Props) {
     if (!reason.trim()) return toast.error('A reason is required')
     try {
       await create.mutateAsync({ userId, type, days: dayCount, date, reason: reason.trim() })
-      toast.success(`${dayCount} ${TYPE_LABEL[type]} leave cut from balance`)
+      toast.success(`${dayCount} ${LEAVE_TYPE_LABELS[type]} leave cut from balance`)
       onClose()
     } catch (err) {
       toast.error(extractErrorMessage(err, 'Could not cut leave'))
@@ -97,7 +100,7 @@ export function CutLeaveModal({ onClose, initialUserId = '' }: Props) {
               <SelectMenu
                 ariaLabel="Leave type"
                 value={type}
-                options={TYPE_OPTIONS}
+                options={typeOptions}
                 onChange={setType}
                 className="w-full"
               />

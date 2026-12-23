@@ -5,7 +5,8 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { useAnniversaryLeaveAllocations, useUpsertAnniversaryLeaveAllocation } from '../api'
 import type { AttendanceLeaveReason } from '../types'
-import { leavePeriodLabel, TYPE_LABEL } from './leaves-helpers'
+import { leavePeriodLabel } from './leaves-helpers'
+import { LEAVE_TYPE_LABELS } from '@agencyos/types'
 
 export function LeaveAllocationsEditor({
   userId,
@@ -136,12 +137,12 @@ function AllocationRow({
   return (
     <tr className="border-b border-border last:border-b-0">
       <td className="py-2 px-4 text-ink">
-        {TYPE_LABEL[type]}
+        {LEAVE_TYPE_LABELS[type]}
         {!allocated && <span className="ml-2 text-xs text-muted">Not set</span>}
       </td>
       <td className="py-2 px-4 text-right">
         <input
-          aria-label={`${TYPE_LABEL[type]} total days`}
+          aria-label={`${LEAVE_TYPE_LABELS[type]} total days`}
           type="number"
           step="0.25"
           min="0"
@@ -158,7 +159,7 @@ function AllocationRow({
           step="0.25"
           min="0"
           max="365"
-          aria-label={`${TYPE_LABEL[type]} used days`}
+          aria-label={`${LEAVE_TYPE_LABELS[type]} used days`}
           value={usedValue}
           onChange={(e) => setUsedValue(e.target.value)}
           disabled={saving}

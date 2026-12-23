@@ -52,6 +52,7 @@ A per-user `hideFinance` flag additionally masks money values in the web UI.
 ### People
 
 - Attendance with shifts and holidays, leave, employee records and hiring.
+- Company rules (time zone, working days, grace, leave limits and quotas, reminder timing) that the owner and HR change in Settings, with a history of every change.
 
 ### Developer tooling
 

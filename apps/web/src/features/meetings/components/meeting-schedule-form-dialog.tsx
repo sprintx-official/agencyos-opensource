@@ -22,11 +22,12 @@ import {
 } from '../types'
 import {
   buildMeetingSchedulePayload,
-  DEFAULT_SCHEDULE_WORKING_DAYS,
+  scheduleWorkingDays,
   getInitialMeetingScheduleValues,
   getMeetingScheduleValidationError,
   type MeetingScheduleFormValues,
 } from './meeting-schedule-values'
+import { usePolicy } from '@/shared/hooks/use-policy'
 
 interface Props {
   open: boolean
@@ -55,15 +56,16 @@ export function MeetingScheduleFormDialog({
   users,
   teams,
 }: Props) {
+  const rules = usePolicy()
   const queryClient = useQueryClient()
   const [form, setForm] = useState<MeetingScheduleFormValues>(() =>
-    getInitialMeetingScheduleValues(schedule),
+    getInitialMeetingScheduleValues(schedule, rules),
   )
   const isEdit = !!schedule
 
   useEffect(() => {
-    if (open) setForm(getInitialMeetingScheduleValues(schedule))
-  }, [open, schedule])
+    if (open) setForm(getInitialMeetingScheduleValues(schedule, rules))
+  }, [open, schedule, rules])
 
   const userOptions = useMemo(
     () => users.map((user) => ({ value: user.id, label: `${user.firstName} ${user.lastName}` })),
@@ -252,10 +254,10 @@ export function MeetingScheduleFormDialog({
               </div>
               <button
                 type="button"
-                onClick={() => set('workingDays', DEFAULT_SCHEDULE_WORKING_DAYS)}
+                onClick={() => set('workingDays', scheduleWorkingDays(rules))}
                 className="mt-2 text-xs text-muted hover:text-ink transition-colors"
               >
-                Weekdays
+                Working days
               </button>
             </div>
 

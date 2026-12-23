@@ -13,11 +13,12 @@ import {
   STAGE_TONE,
   STATUS_LABEL,
   STATUS_TONE,
-  TYPE_LABEL,
   dateRangeLabel,
 } from './leaves-helpers'
 import { ApproveTypeModal } from './approve-type-modal'
 import { RejectModal } from './reject-modal'
+import { LEAVE_TYPE_LABELS } from '@agencyos/types'
+import { LEAVE_TYPES } from '@agencyos/types'
 
 const STATUS_OPTIONS: { value: LeaveStatus | 'ALL'; label: string }[] = [
   { value: 'ALL', label: 'All' },
@@ -29,10 +30,7 @@ const STATUS_OPTIONS: { value: LeaveStatus | 'ALL'; label: string }[] = [
 
 const TYPE_OPTIONS: { value: AttendanceLeaveReason | 'ALL'; label: string }[] = [
   { value: 'ALL', label: 'All types' },
-  { value: 'SICK', label: 'Sick' },
-  { value: 'CASUAL', label: 'Casual' },
-  { value: 'ANNUAL', label: 'Annual' },
-  { value: 'OTHER', label: 'Other' },
+  ...LEAVE_TYPES.map((value) => ({ value, label: LEAVE_TYPE_LABELS[value] })),
 ]
 
 export function AdminRequestsTable() {
@@ -168,7 +166,7 @@ export function AdminRequestsTable() {
                     <td className="py-2 px-4 text-ink">{r.userName}</td>
                     <td className="py-2 px-4 text-muted">
                       {r.type ? (
-                        TYPE_LABEL[r.type]
+                        LEAVE_TYPE_LABELS[r.type]
                       ) : r.status === 'PENDING' && r.kind !== 'SHORT' ? (
                         <button
                           type="button"

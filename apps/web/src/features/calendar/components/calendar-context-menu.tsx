@@ -8,6 +8,7 @@ import {
 import { getMeetingDetailPath } from '@/features/meetings/components/meeting-video-navigation'
 import type { CalendarItem } from '../types'
 import { canJoinCalendarMeetingHuddle } from './calendar-meeting-actions'
+import { usePolicy } from '@/shared/hooks/use-policy'
 
 interface CalendarContextMenuProps {
   x: number
@@ -38,7 +39,8 @@ export function CalendarContextMenu({
   const user = useAuthStore((s) => s.user)
   const role = user?.role
   const canWrite = role === 'OWNER' || isBdEquivalent(role)
-  const canJoinHuddle = canJoinCalendarMeetingHuddle(item)
+  const { meetingEarlyJoinMinutes } = usePolicy()
+  const canJoinHuddle = canJoinCalendarMeetingHuddle(item, new Date(), meetingEarlyJoinMinutes)
 
   const isOwnEventMenu = item.source === 'reminder' || item.source === 'time_block'
   if (isOwnEventMenu && !canWrite) return null

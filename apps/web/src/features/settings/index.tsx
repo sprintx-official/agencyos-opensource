@@ -9,6 +9,7 @@ import { EditProfileForm } from './components/edit-profile-form'
 import { SecuritySection } from './components/security-section'
 import { PatSection } from './components/pat-section'
 import { SettingsNav } from './components/settings-nav'
+import { CompanyRulesSection } from './components/company-rules/company-rules-section'
 import { visibleSections } from './sections'
 import { FileExtractionSettings } from '@/features/file-intelligence/components/file-extraction-settings'
 import { GitHubSettingsCard } from '@/features/github-integration/github-settings-card'
@@ -63,6 +64,7 @@ export function Settings() {
           )}
           {active === 'security' && !isMobile && <SecuritySection />}
           {active === 'tokens' && <PatSection />}
+          {active === 'rules' && <CompanyRulesSection />}
           {active === 'integrations' && (
             <>
               {user?.role !== 'CLIENT' && <TeamsConnectionCard />}

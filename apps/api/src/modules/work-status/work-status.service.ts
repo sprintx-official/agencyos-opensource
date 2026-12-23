@@ -3,6 +3,8 @@ import { BD_ROLES } from '@agencyos/types'
 import type { WorkDayStatusDTO, WorkStatusReviewRow } from '@agencyos/types'
 import type { DeclareBenchInput, OverrideWorkDayInput } from '@agencyos/validation'
 import { prisma } from '../../shared/lib/prisma'
+import { isoWeekdayOf } from '@agencyos/validation'
+import { policyOn } from '../../shared/lib/policy'
 import { USER_PUBLIC_SELECT } from '../../shared/lib/prisma-selects'
 import { getTeamMemberIds } from '../teams/teams.service'
 import { formatBenchDuration, remainingBenchHours } from './work-status-capacity'
@@ -60,11 +62,6 @@ function dateStr(date: Date): string {
   const m = String(date.getUTCMonth() + 1).padStart(2, '0')
   const d = String(date.getUTCDate()).padStart(2, '0')
   return `${y}-${m}-${d}`
-}
-
-function isoWeekday(date: Date): number {
-  const day = date.getUTCDay()
-  return day === 0 ? 7 : day
 }
 
 function minutes(value: string): number {
@@ -131,13 +128,14 @@ async function expectedHoursFor(
   })
   if (!user) throw new WorkStatusError('NOT_FOUND', 'User not found')
   const leadId = user.teamMemberships[0]?.team.teamLeadId ?? user.teamLeadId ?? null
-  const weekday = isoWeekday(date)
+  const weekday = isoWeekdayOf(dateStr(date))
   if (user.shift) {
     if (!user.shift.workingDays.includes(weekday)) return { hours: 0, leadId }
     return { hours: hoursBetween(user.shift.startTime, user.shift.endTime), leadId }
   }
-  if (weekday > 5) return { hours: 0, leadId }
-  return { hours: 8, leadId }
+  const rules = policyOn(date)
+  if (!rules.workingDays.includes(weekday)) return { hours: 0, leadId }
+  return { hours: rules.standardHoursPerDay, leadId }
 }
 
 async function approvedLeaveHours(userId: string, date: Date, expected: number): Promise<number> {

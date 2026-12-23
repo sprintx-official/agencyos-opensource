@@ -4,12 +4,9 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { useApproveLeave } from '../api'
 import type { AttendanceLeaveReason } from '../types'
-import { TYPE_LABEL } from './leaves-helpers'
-
-const TYPE_OPTIONS = (['SICK', 'CASUAL', 'ANNUAL', 'OTHER'] as const).map((t) => ({
-  value: t,
-  label: TYPE_LABEL[t],
-}))
+import { LEAVE_TYPE_LABELS } from '@agencyos/types'
+import { LEAVE_TYPES } from '@agencyos/types'
+import { usePolicy } from '@/shared/hooks/use-policy'
 
 interface Props {
   requestId: string | null
@@ -17,7 +14,12 @@ interface Props {
 }
 
 export function ApproveTypeModal({ requestId, onClose }: Props) {
-  const [type, setType] = useState<AttendanceLeaveReason>('SICK')
+  const { enabledLeaveTypes } = usePolicy()
+  const [type, setType] = useState<AttendanceLeaveReason>(enabledLeaveTypes[0])
+  const options = LEAVE_TYPES.filter((t) => enabledLeaveTypes.includes(t)).map((t) => ({
+    value: t,
+    label: LEAVE_TYPE_LABELS[t],
+  }))
   const approve = useApproveLeave()
   if (!requestId) return null
 
@@ -68,7 +70,7 @@ export function ApproveTypeModal({ requestId, onClose }: Props) {
           <SelectMenu
             ariaLabel="Leave type"
             value={type}
-            options={TYPE_OPTIONS}
+            options={options}
             onChange={setType}
             className="w-full"
           />

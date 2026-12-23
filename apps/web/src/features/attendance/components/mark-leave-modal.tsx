@@ -12,6 +12,9 @@ import {
   toAdminApprovedLeaveInput,
   type MarkLeaveFormState,
 } from './mark-leave-form'
+import { LEAVE_TYPES, LEAVE_TYPE_LABELS } from '@agencyos/types'
+import { usePolicy } from '@/shared/hooks/use-policy'
+import { formatMinutes } from './monthly-attendance-helpers'
 
 interface Props {
   userId: string
@@ -26,13 +29,6 @@ const HALF_OPTIONS = [
   { value: 'FIRST', label: 'First half' },
   { value: 'SECOND', label: 'Second half' },
 ] as const
-
-const LEAVE_TYPES: { value: AttendanceLeaveReason; label: string }[] = [
-  { value: 'SICK', label: 'Sick' },
-  { value: 'CASUAL', label: 'Casual' },
-  { value: 'ANNUAL', label: 'Annual' },
-  { value: 'OTHER', label: 'Other' },
-]
 
 const KINDS = [
   { value: 'FULL_DAY', label: 'Full day' },
@@ -68,11 +64,12 @@ export function MarkLeaveModal({
   currentNote,
   onClose,
 }: Props) {
+  const rules = usePolicy()
   const approved = useApprovedLeaveForDate(userId, date)
   const createApproved = useCreateApprovedLeave()
   const updateApproved = useUpdateApprovedLeave()
   const [form, setForm] = useState(() =>
-    initialMarkLeaveForm(date, undefined, currentReason, currentNote),
+    initialMarkLeaveForm(date, undefined, currentReason, currentNote, rules),
   )
   const initializedKey = useRef('')
   const existing = approved.data ?? null
@@ -84,8 +81,8 @@ export function MarkLeaveModal({
     const key = existing?.id ?? `new:${userId}:${date}`
     if (initializedKey.current === key) return
     initializedKey.current = key
-    setForm(initialMarkLeaveForm(date, existing ?? undefined, currentReason, currentNote))
-  }, [approved.isLoading, currentNote, currentReason, date, existing, userId])
+    setForm(initialMarkLeaveForm(date, existing ?? undefined, currentReason, currentNote, rules))
+  }, [approved.isLoading, currentNote, currentReason, date, existing, userId, rules])
 
   useEffect(() => {
     if (!approved.error) return
@@ -182,7 +179,9 @@ export function MarkLeaveModal({
               id="leave-type"
               ariaLabel="Type"
               value={form.type}
-              options={LEAVE_TYPES}
+              options={LEAVE_TYPES.filter(
+                (type) => rules.enabledLeaveTypes.includes(type) || type === existing?.type,
+              ).map((type) => ({ value: type, label: LEAVE_TYPE_LABELS[type] }))}
               onChange={(v) => patchForm({ type: v })}
               className="w-full"
             />
@@ -263,7 +262,9 @@ export function MarkLeaveModal({
                   className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-tag-blue-text"
                 />
               </div>
-              <p className="text-xs text-muted sm:col-span-2">Maximum 2 hours.</p>
+              <p className="text-xs text-muted sm:col-span-2">
+                Maximum {formatMinutes(rules.shortLeaveMaxMinutes)}.
+              </p>
             </div>
           )}
 

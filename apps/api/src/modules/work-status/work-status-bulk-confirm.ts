@@ -4,14 +4,14 @@ import type { BulkBenchConfirmResult, BulkBenchRowResult } from '@agencyos/types
 import type { BulkBenchConfirmInput } from '@agencyos/validation'
 import { prisma } from '../../shared/lib/prisma'
 import { logger } from '../../shared/lib/logger'
-import { COMPANY_TZ_OFFSET_MINUTES } from '../attendance/shift.service'
+import { companyParts } from '../../shared/lib/policy'
 import {
   capacityFromSnapshot,
   type BulkBenchDailyConfirmRow,
   validateConfirmRow,
 } from './work-status-bulk-confirm-state'
 import { resolveBulkBenchContext } from './work-status-bulk-context'
-import { companyDateString } from './work-status-bulk-period'
+import {} from './work-status-bulk-period'
 import { canReviewBenchRequest } from './work-status-permissions'
 import { syncWorkDayStatus, WorkStatusError } from './work-status.service'
 
@@ -318,7 +318,7 @@ export async function confirmBulkBench(
   input: BulkBenchConfirmInput,
 ): Promise<BulkBenchConfirmResult> {
   const context = await resolveBulkBenchContext(actor, input)
-  const today = companyDateString(new Date(), COMPANY_TZ_OFFSET_MINUTES)
+  const today = companyParts(new Date()).date
   const dates = new Set(context.period.dates)
 
   if (input.action === 'APPROVE') {

@@ -2,19 +2,11 @@ import { prisma } from '../../shared/lib/prisma'
 import { logger } from '../../shared/lib/logger'
 import { getIO } from '../../shared/socket'
 import { dispatch } from '../notifications/notification-dispatcher'
-import { COMPANY_TZ_OFFSET_MINUTES } from '../attendance/shift.service'
-
-const EIGHT_HOURS_MS = 8 * 60 * 60 * 1000
-
-function formatCompanyLocalTime(at: Date): string {
-  const local = new Date(at.getTime() + COMPANY_TZ_OFFSET_MINUTES * 60_000)
-  const hours = String(local.getUTCHours()).padStart(2, '0')
-  const minutes = String(local.getUTCMinutes()).padStart(2, '0')
-  return `${hours}:${minutes}`
-}
+import { companyParts, currentPolicy } from '../../shared/lib/policy'
 
 export async function processAttendanceCheckoutReminders(): Promise<{ sent: number }> {
-  const cutoff = new Date(Date.now() - EIGHT_HOURS_MS)
+  const hours = currentPolicy().checkoutReminderHours
+  const cutoff = new Date(Date.now() - hours * 60 * 60 * 1000)
   const candidates = await prisma.attendanceRecord.findMany({
     where: {
       status: 'OPEN',
@@ -33,7 +25,7 @@ export async function processAttendanceCheckoutReminders(): Promise<{ sent: numb
         persist: true,
         payload: {
           title: 'You forgot to check out',
-          body: `It's been over 8 hours since you checked in at ${formatCompanyLocalTime(rec.checkedInAt)}. Tap to check out.`,
+          body: `It's been over ${hours === 1 ? '1 hour' : `${hours} hours`} since you checked in at ${companyParts(rec.checkedInAt!).time}. Tap to check out.`,
           tag: `attendance:${rec.id}`,
           projectId: null,
         },

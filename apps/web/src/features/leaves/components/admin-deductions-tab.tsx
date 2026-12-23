@@ -6,8 +6,8 @@ import { extractErrorMessage } from '@/shared/lib/api'
 import { useEmployees } from '@/features/employees/api/employees'
 import { useDeleteLeaveDeduction, useLeaveDeductions } from '../api'
 import type { LeaveDeductionDTO } from '../types'
-import { TYPE_LABEL } from './leaves-helpers'
 import { CutLeaveModal } from './cut-leave-modal'
+import { LEAVE_TYPE_LABELS } from '@agencyos/types'
 
 function formatDate(value: string): string {
   return new Date(`${value}T00:00:00`).toLocaleDateString('en-GB', {
@@ -88,7 +88,7 @@ export function AdminDeductionsTab() {
               >
                 <td className="px-4 py-3 text-xs">{formatDate(row.date)}</td>
                 <td className="font-medium">{row.userName}</td>
-                <td className="text-xs">{TYPE_LABEL[row.type]}</td>
+                <td className="text-xs">{LEAVE_TYPE_LABELS[row.type]}</td>
                 <td className="text-xs">{row.days}</td>
                 <td className="text-xs text-muted max-w-64 truncate" title={row.reason}>
                   {row.reason}

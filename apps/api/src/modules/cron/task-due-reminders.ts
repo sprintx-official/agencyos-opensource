@@ -3,10 +3,11 @@ import { prisma } from '../../shared/lib/prisma'
 import { logger } from '../../shared/lib/logger'
 import { getIO } from '../../shared/socket'
 import { dispatch } from '../notifications/notification-dispatcher'
+import { currentPolicy } from '../../shared/lib/policy'
 
 export async function processTaskDueReminders(): Promise<{ notified: number; checked: number }> {
   const now = new Date()
-  const windowEnd = new Date(now.getTime() + 24 * 60 * 60 * 1000)
+  const windowEnd = new Date(now.getTime() + currentPolicy().taskDueReminderHours * 60 * 60 * 1000)
 
   const tasks = await prisma.task.findMany({
     where: {

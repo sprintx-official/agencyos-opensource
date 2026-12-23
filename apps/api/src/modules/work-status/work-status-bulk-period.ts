@@ -46,7 +46,3 @@ export function getBulkBenchPeriod(
   }
   return { start: formatDate(start), end: formatDate(end), dates: datesBetween(start, end) }
 }
-
-export function companyDateString(now: Date, offsetMinutes: number): string {
-  return new Date(now.getTime() + offsetMinutes * 60_000).toISOString().slice(0, 10)
-}

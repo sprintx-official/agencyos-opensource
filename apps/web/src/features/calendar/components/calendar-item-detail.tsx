@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import type { CalendarItem } from '../types'
 import { canJoinCalendarMeetingHuddle } from './calendar-meeting-actions'
 import { CalendarItemDetailDialog } from './calendar-item-detail-dialog'
+import { usePolicy } from '@/shared/hooks/use-policy'
 
 interface CalendarItemDetailProps {
   item: CalendarItem | null
@@ -25,6 +26,7 @@ export function CalendarItemDetail({
   onToggleTask,
   onJoinScheduledHuddle,
 }: CalendarItemDetailProps) {
+  const { meetingEarlyJoinMinutes } = usePolicy()
   const navigate = useNavigate()
   if (!item) return null
 
@@ -55,7 +57,7 @@ export function CalendarItemDetail({
       ? onDelete
       : undefined
   const hasRecord = item.source !== 'reminder' && item.source !== 'time_block'
-  const canJoinHuddle = canJoinCalendarMeetingHuddle(item)
+  const canJoinHuddle = canJoinCalendarMeetingHuddle(item, new Date(), meetingEarlyJoinMinutes)
   const canJoinInterview = item.source === 'interview' && Boolean(item.meetingLink)
 
   return (

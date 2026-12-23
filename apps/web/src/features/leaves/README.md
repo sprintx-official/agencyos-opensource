@@ -8,4 +8,4 @@ The details query shares the `leaves` cache prefix so existing mutations refresh
 
 Leaves Admin → Leave cuts lists days HR has cut from employee balances. **Cut leave** opens a short form (employee, type, days, date, reason). Right-click a row, or use its ••• button, to undo a cut. Cuts lower the balance only and never mark a day in attendance.
 
-Employees get up to `SHORT_LEAVE_MONTHLY_LIMIT` (3) Short leaves a month; the next one becomes a Half day automatically.
+The monthly Short leave limit, longest Short leave, available types and default quotas are company rules (Settings → Company rules; see `apps/api/src/modules/policy/README.md`). Past the limit a Short leave becomes a Half day.

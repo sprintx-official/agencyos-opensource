@@ -42,10 +42,3 @@ export const STATUS_TONE: Record<AttendanceRecordDTO['status'], string> = {
   NO_SHOW: 'bg-tag-red/15 text-tag-red-text',
   ON_LEAVE: 'bg-tag-amber/20 text-tag-amber-text',
 }
-
-export const LEAVE_LABEL: Record<NonNullable<AttendanceRecordDTO['leaveReason']>, string> = {
-  SICK: 'Sick',
-  CASUAL: 'Casual',
-  ANNUAL: 'Annual',
-  OTHER: 'Other',
-}

@@ -6,6 +6,8 @@ Leave applications use manager endorsement followed by an HR/owner decision. Adm
 
 Future applications, manager decisions, HR decisions, revocations, cancellations, and approved-record edits write activity in the same transaction as the request mutation. Approved-record edits retain the original approval actor and timestamp and record the editor separately. Changes normalize dates and decimal day counts before comparison. Older admin edit logs lack field changes and are returned with `changes: null`.
 
+Leave types, default quotas, short-leave limits, the leave year and the manager step are company rules (`../policy/README.md`).
+
 ## Routes (`/api/v1/leaves`, all authenticated)
 
 | Route                                                                             | Access                                                               |
@@ -34,6 +36,8 @@ Run this command from `apps/api`. The older integration tests require an isolate
 ## Employment anniversary allocations
 
 Each leave period starts on the employee’s joining date or a later anniversary. The next anniversary starts a new period. For February 29 joiners, use February 28 in non-leap years. HR sets the allocation for each period. Approved paid leave is counted by date, including the portion of an existing request that overlaps each period.
+
+The leave year can also be switched under Settings → Company rules, which overrides the variable below.
 
 1. Deploy the anniversary allocation migration with `LEAVE_ANNIVERSARY_ENABLED` unset.
 2. Open **Employees → Leave → Leave balances** for the employee or select them under **Leaves → Allocations**. Choose a date within the opening period. Verify their joining date in the HR profile if no period appears.

@@ -22,7 +22,7 @@ import * as service from './work-status.service'
 import * as benchService from './work-status-bench.service'
 import { previewBulkBench } from './work-status-bulk-preview.service'
 import { confirmBulkBench } from './work-status-bulk-confirm'
-import { COMPANY_TZ_OFFSET_MINUTES } from '../attendance/shift.service'
+import { companyParts } from '../../shared/lib/policy'
 
 export const workStatusRouter = Router()
 workStatusRouter.use(authenticate)
@@ -31,7 +31,7 @@ workStatusRouter.use(clientGate({ allow: 'team-only' }))
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
 function today(): string {
-  return new Date(Date.now() + COMPANY_TZ_OFFSET_MINUTES * 60_000).toISOString().slice(0, 10)
+  return companyParts(new Date()).date
 }
 
 function handleError(err: unknown, res: Response, message: string) {

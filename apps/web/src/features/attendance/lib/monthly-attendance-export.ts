@@ -1,13 +1,16 @@
+import { DEFAULT_POLICY } from '@agencyos/validation'
 import type { TeamMonthlyDTO, TeamMonthlyDay, TeamMonthlyUser } from '@agencyos/types'
+import { LEAVE_KIND_DAYS } from '@agencyos/types'
 
 export type ExportCell = { value: string | number; style?: number }
 export interface AttendanceExport {
   month: string
   rows: ExportCell[][]
   dateCount: number
+  legend: string[][]
 }
 
-export const exportLegend = [
+const exportLegend = [
   ['Code / column', 'Meaning'],
   ['H / H½', 'Paid full / half company holiday. Holiday totals use scheduled day equivalents.'],
   ['OFF', 'Not a scheduled workday.'],
@@ -27,9 +30,19 @@ export const exportLegend = [
     'Hours above required shift duration, after holiday and leave allowances; not approved overtime pay.',
   ],
   ['Short time Days', 'Completed attendance days below the remaining required shift duration.'],
-  ['Times', 'Asia/Karachi (UTC+05:00); checkout may be on the following day.'],
   ['Blank', 'No timestamp available; future empty dates are blank. No employee code is invented.'],
 ]
+
+function legendFor(timeZone: string): string[][] {
+  const offset = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' })
+    .formatToParts(new Date())
+    .find((part) => part.type === 'timeZoneName')
+    ?.value.replace('GMT', 'UTC')
+  return [
+    ...exportLegend,
+    ['Times', `${timeZone} (${offset}); checkout may be on the following day.`],
+  ]
+}
 
 const summaryHeaders = [
   'Days',
@@ -48,10 +61,10 @@ const summaryHeaders = [
   'Absent',
 ]
 
-function clock(iso: string | null | undefined): string {
+function clock(iso: string | null | undefined, timeZone: string): string {
   if (!iso) return ''
   return new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Karachi',
+    timeZone,
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,
@@ -59,7 +72,7 @@ function clock(iso: string | null | undefined): string {
 }
 
 function leaveWeight(day: TeamMonthlyDay): number {
-  if (day.leave) return day.leave.kind === 'HALF_DAY' ? 0.5 : day.leave.kind === 'SHORT' ? 0.25 : 1
+  if (day.leave) return LEAVE_KIND_DAYS[day.leave.kind]
   return day.leaveReason || day.status === 'ON_LEAVE' ? 1 : 0
 }
 
@@ -78,7 +91,7 @@ function marker(day: TeamMonthlyDay): string {
   return day.state === 'ABSENT' ? 'A' : ''
 }
 
-function dayCells(day: TeamMonthlyDay): [ExportCell, ExportCell] {
+function dayCells(day: TeamMonthlyDay, timeZone: string): [ExportCell, ExportCell] {
   const record = day.record
   const style = day.holiday
     ? 3
@@ -89,8 +102,8 @@ function dayCells(day: TeamMonthlyDay): [ExportCell, ExportCell] {
         : day.state === 'ABSENT' || day.state === 'MISSED_CHECKOUT'
           ? 5
           : 0
-  const checkIn = clock(record?.checkedInAt)
-  const checkOut = clock(record?.checkedOutAt)
+  const checkIn = clock(record?.checkedInAt, timeZone)
+  const checkOut = clock(record?.checkedOutAt, timeZone)
   const label = marker(day)
   return [
     { value: checkIn || label || (record && checkOut ? 'NC' : ''), style },
@@ -159,7 +172,10 @@ function totals(user: TeamMonthlyUser): number[] {
   ]
 }
 
-export function buildMonthlyExport(data: TeamMonthlyDTO): AttendanceExport {
+export function buildMonthlyExport(
+  data: TeamMonthlyDTO,
+  timeZone: string = DEFAULT_POLICY.timezone,
+): AttendanceExport {
   const [year, month] = data.month.split('-').map(Number)
   const dateCount = new Date(Date.UTC(year, month, 0)).getUTCDate()
   const dates = Array.from({ length: dateCount }, (_, i) =>
@@ -189,7 +205,7 @@ export function buildMonthlyExport(data: TeamMonthlyDTO): AttendanceExport {
     const days = new Map(user.heatmap.map((day) => [day.date, day]))
     for (let n = 1; n <= dateCount; n++) {
       const day = days.get(`${data.month}-${String(n).padStart(2, '0')}`)
-      const [a, b] = day ? dayCells(day) : [{ value: '' }, { value: '' }]
+      const [a, b] = day ? dayCells(day, timeZone) : [{ value: '' }, { value: '' }]
       first.push(a)
       second.push(b)
     }
@@ -199,7 +215,7 @@ export function buildMonthlyExport(data: TeamMonthlyDTO): AttendanceExport {
     }
     rows.push(first, second)
   })
-  return { month: data.month, dateCount, rows }
+  return { month: data.month, dateCount, rows, legend: legendFor(timeZone) }
 }
 
 export function monthlyExportCsv(report: AttendanceExport): string {

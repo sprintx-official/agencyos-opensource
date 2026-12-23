@@ -86,6 +86,8 @@ Socket.io carries chat, presence, typing, edit locks and live updates; each user
 | File extraction, `meeting.transcribe`, `hiring.resume.extract`                  | Extractor configured    |
 | `ghazi.reply`, `import.parse`, `import.commercial-review`, `hiring.resume.fill` | `ANTHROPIC_API_KEY` set |
 
+**Company rules** (`apps/api/src/shared/lib/policy.ts`): API modules, cron jobs and MCP tools read one effective-dated rule set from memory. See [decision 006](decisions/006-company-rules.md) and the [rule list](../apps/api/src/modules/policy/README.md).
+
 **Cron jobs** (`apps/api/src/modules/cron/index.ts`): meeting, calendar, task and blocker reminders; meeting schedule generation; push retries; notification retention; account activity reconcile; scheduled portfolio publishing; attendance rollover and checkout reminders. Teams sync, huddle sweeps and recording reconciliation run only when their integration is configured.
 
 Cron jobs run in every API process, so run a single API instance unless you have checked each job for concurrent execution.

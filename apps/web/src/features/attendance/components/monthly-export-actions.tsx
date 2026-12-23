@@ -1,16 +1,18 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import type { TeamMonthlyDTO } from '@agencyos/types'
+import { usePolicy } from '@/shared/hooks/use-policy'
 
 export function MonthlyExportActions({ data }: { data: TeamMonthlyDTO | undefined }) {
   const [busy, setBusy] = useState(false)
+  const { timezone } = usePolicy()
   async function download(format: 'xlsx' | 'csv') {
     if (!data || busy) return
     setBusy(true)
     try {
       const { buildMonthlyExport, monthlyExportCsv } =
         await import('../lib/monthly-attendance-export')
-      const report = buildMonthlyExport(data)
+      const report = buildMonthlyExport(data, timezone)
       const content =
         format === 'csv'
           ? monthlyExportCsv(report)

@@ -7,6 +7,7 @@ import {
   getTeamMemberIds,
   range,
   workingDays,
+  workingHoursPerPerson,
   type Actor,
   type DashboardPeriod,
 } from './team-lead-dashboard.service'
@@ -31,7 +32,7 @@ export async function getCapacity(
 ): Promise<CapacityDTO> {
   const memberIds = effectiveMemberIds(await getTeamMemberIds(teamId), memberId)
   const wd = workingDays(period, date)
-  const availableHours = memberIds.length * 8 * wd
+  const availableHours = memberIds.length * workingHoursPerPerson(period, date)
   const { start, end } = range(period, date)
 
   const dueWhere: Prisma.TaskWhereInput = {

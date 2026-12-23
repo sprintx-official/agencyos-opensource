@@ -1,4 +1,5 @@
 import type { AttendanceHolidayDay, AttendanceRecordDTO } from '@agencyos/types'
+import { LEAVE_TYPE_LABELS } from '@agencyos/types'
 
 export function StatusPill({
   record,
@@ -45,14 +46,7 @@ export function StatusPill({
     )
   }
   if (record.status === 'ON_LEAVE' || record.leaveReason != null) {
-    const reasonLabel =
-      record.leaveReason === 'SICK'
-        ? 'Sick'
-        : record.leaveReason === 'CASUAL'
-          ? 'Casual'
-          : record.leaveReason === 'ANNUAL'
-            ? 'Annual'
-            : 'Other'
+    const reasonLabel = LEAVE_TYPE_LABELS[record.leaveReason ?? 'OTHER']
     return (
       <span
         className="inline-flex whitespace-nowrap rounded-full bg-tag-amber/40 px-2 py-0.5 text-[11px] font-medium text-tag-amber-text"

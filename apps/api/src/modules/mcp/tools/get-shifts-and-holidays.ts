@@ -3,6 +3,7 @@ import { attendanceHolidays } from '../../attendance/attendance-holidays.service
 import { defineHrTool } from '../lib/hr-access'
 import { companyToday } from '../lib/hr-dates'
 import { makeOk, z } from '../mcp.tool-wrapper'
+import { currentPolicy } from '../../../shared/lib/policy'
 
 const inputSchema = z.object({
   year: z.number().int().min(2000).max(2100).optional(),
@@ -23,7 +24,11 @@ export const getShiftsAndHolidaysTool = defineHrTool<Input, unknown>({
     ])
     return makeOk({
       year,
-      shifts,
+      timezone: currentPolicy().timezone,
+      shifts: shifts.map((shift: (typeof shifts)[number]) => ({
+        ...shift,
+        graceMinutes: shift.graceMinutes ?? currentPolicy().defaultGraceMinutes,
+      })),
       holidays: holidays.map((holiday) => ({
         name: holiday.name,
         date: holiday.date,

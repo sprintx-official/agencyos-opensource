@@ -1,5 +1,6 @@
 import type { MeetingInfo } from '../types'
 import { canJoinScheduledMeetingWindow } from './meeting-schedule-values'
+import { DEFAULT_POLICY } from '@agencyos/validation'
 
 export type UpcomingMeetingJoinState = {
   kind: 'external' | 'huddle' | 'early' | 'unavailable'
@@ -45,17 +46,18 @@ export function getUpcomingTimingLabel(
 export function getUpcomingJoinState(
   meeting: Pick<MeetingInfo, 'startTime' | 'endTime' | 'meetingLink' | 'scheduleId'>,
   now = new Date(),
+  earlyJoinMinutes = DEFAULT_POLICY.meetingEarlyJoinMinutes,
 ): UpcomingMeetingJoinState {
   if (meeting.meetingLink) return { kind: 'external', label: 'Join meeting' }
 
   if (meeting.scheduleId) {
-    if (canJoinScheduledMeetingWindow(meeting, now)) {
+    if (canJoinScheduledMeetingWindow(meeting, now, earlyJoinMinutes)) {
       return { kind: 'huddle', label: 'Join huddle' }
     }
     return {
       kind: 'early',
       label: 'Join huddle',
-      helper: 'Available 15 minutes before the meeting',
+      helper: `Available ${earlyJoinMinutes} minutes before the meeting`,
     }
   }
 

@@ -1,6 +1,7 @@
 import { extractErrorMessage } from '@/shared/lib/api'
 import { useMyLeaveBalance } from '../api'
-import { leavePeriodLabel, TYPE_LABEL } from './leaves-helpers'
+import { leavePeriodLabel } from './leaves-helpers'
+import { LEAVE_TYPE_LABELS } from '@agencyos/types'
 
 export function BalanceStrip() {
   const { data, error, isLoading } = useMyLeaveBalance()
@@ -29,7 +30,7 @@ export function BalanceStrip() {
         {data.buckets.map((b) => (
           <div key={b.type} className="rounded-lg bg-warm px-4 py-3">
             <div className="text-[10px] uppercase tracking-wide font-medium text-muted">
-              {TYPE_LABEL[b.type]}
+              {LEAVE_TYPE_LABELS[b.type]}
             </div>
             <div className="text-2xl font-semibold tabular-nums mt-0.5 text-ink">
               {b.remaining} / {b.allocated}

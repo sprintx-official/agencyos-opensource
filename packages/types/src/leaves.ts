@@ -5,7 +5,20 @@ export type LeaveHalf = 'FIRST' | 'SECOND'
 export type LeaveStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED'
 export type LeaveStage = 'AWAITING_MANAGER' | 'AWAITING_HR'
 
-export const SHORT_LEAVE_MONTHLY_LIMIT = 3
+export const LEAVE_TYPES: AttendanceLeaveReason[] = ['SICK', 'CASUAL', 'ANNUAL', 'OTHER']
+
+export const LEAVE_TYPE_LABELS: Record<AttendanceLeaveReason, string> = {
+  SICK: 'Sick',
+  CASUAL: 'Casual',
+  ANNUAL: 'Annual',
+  OTHER: 'Other',
+}
+
+export const LEAVE_KIND_DAYS: Record<LeaveKind, number> = {
+  FULL_DAY: 1,
+  HALF_DAY: 0.5,
+  SHORT: 0.25,
+}
 
 export interface AdminApprovedLeaveInput {
   userId: string

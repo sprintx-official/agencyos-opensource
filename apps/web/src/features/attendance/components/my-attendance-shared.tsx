@@ -1,13 +1,7 @@
 import { LateBadge } from './late-badge'
-import {
-  LEAVE_LABEL,
-  STATUS_LABEL,
-  STATUS_TONE,
-  dateLabel,
-  fmtHours,
-  timeLabel,
-} from './my-attendance-helpers'
+import { STATUS_LABEL, STATUS_TONE, dateLabel, fmtHours, timeLabel } from './my-attendance-helpers'
 import type { AttendanceRecordDTO } from '../types'
+import { LEAVE_TYPE_LABELS } from '@agencyos/types'
 
 export function StatusBadge({ record }: { record: AttendanceRecordDTO }) {
   return (
@@ -18,7 +12,7 @@ export function StatusBadge({ record }: { record: AttendanceRecordDTO }) {
         {STATUS_LABEL[record.status]}
       </span>
       {record.leaveReason && (
-        <span className="ml-2 text-xs text-muted">{LEAVE_LABEL[record.leaveReason]}</span>
+        <span className="ml-2 text-xs text-muted">{LEAVE_TYPE_LABELS[record.leaveReason]}</span>
       )}
     </span>
   )

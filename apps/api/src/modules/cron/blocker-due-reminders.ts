@@ -3,6 +3,7 @@ import { prisma } from '../../shared/lib/prisma'
 import { logger } from '../../shared/lib/logger'
 import { getIO } from '../../shared/socket'
 import { dispatch } from '../notifications/notification-dispatcher'
+import { currentPolicy } from '../../shared/lib/policy'
 
 export async function processBlockerDueReminders(): Promise<{
   notified: number
@@ -10,7 +11,9 @@ export async function processBlockerDueReminders(): Promise<{
   checked: number
 }> {
   const now = new Date()
-  const windowEnd = new Date(now.getTime() + 24 * 60 * 60 * 1000)
+  const windowEnd = new Date(
+    now.getTime() + currentPolicy().blockerDueReminderHours * 60 * 60 * 1000,
+  )
 
   const blockers = await prisma.blocker.findMany({
     where: {

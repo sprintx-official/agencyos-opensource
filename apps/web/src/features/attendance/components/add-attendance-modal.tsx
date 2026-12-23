@@ -8,6 +8,7 @@ import { useCreateAttendance } from '../api'
 import type { AttendanceLocation } from '../types'
 import { TimePicker } from './time-picker'
 import { todayLocalStr } from './date-helpers'
+import { usePolicy } from '@/shared/hooks/use-policy'
 
 interface RosterUser {
   id: string
@@ -48,12 +49,13 @@ export function AddAttendanceModal({
   lockUser,
   onClose,
 }: Props) {
+  const rules = usePolicy()
   const today = todayLocalStr()
   const safeDefault = defaultDate > today ? today : defaultDate
 
   const [userId, setUserId] = useState<string>(defaultUserId ?? '')
   const [date, setDate] = useState(safeDefault)
-  const [checkInTime, setCheckInTime] = useState('09:00')
+  const [checkInTime, setCheckInTime] = useState(rules.defaultShiftStart)
   const [checkOutTime, setCheckOutTime] = useState('')
   const [location, setLocation] = useState<AttendanceLocation>('OFFICE')
 

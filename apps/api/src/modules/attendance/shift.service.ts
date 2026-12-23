@@ -1,12 +1,11 @@
 import { prisma } from '../../shared/lib/prisma'
+import { companyParts, currentPolicy, policyOn } from '../../shared/lib/policy'
 import type { CreateShiftInput, UpdateShiftInput } from '@agencyos/validation'
-
-export const COMPANY_TZ_OFFSET_MINUTES = 5 * 60 // UTC+5 — matches existing User.timezone default
 
 interface ShiftWindow {
   startTime: string // "HH:mm"
   endTime: string
-  graceMinutes: number
+  graceMinutes: number | null // null follows the company rule
   workingDays: number[] // ISO weekday 1..7
 }
 
@@ -38,16 +37,6 @@ function parseHHMM(value: string): { hours: number; minutes: number } {
   return { hours: h, minutes: m }
 }
 
-function localPartsFor(checkInAt: Date): { isoWeekday: number; minutesSinceMidnight: number } {
-  const localMs = checkInAt.getTime() + COMPANY_TZ_OFFSET_MINUTES * 60_000
-  const local = new Date(localMs)
-  // getUTC*() because we shifted into local already
-  const dow = local.getUTCDay() // 0=Sun..6=Sat
-  const isoWeekday = dow === 0 ? 7 : dow
-  const minutesSinceMidnight = local.getUTCHours() * 60 + local.getUTCMinutes()
-  return { isoWeekday, minutesSinceMidnight }
-}
-
 function minutesFromHHMM(value: string): number {
   const { hours, minutes } = parseHHMM(value)
   return hours * 60 + minutes
@@ -60,13 +49,14 @@ export function computeLate({
 }: ComputeLateInput): ComputeLateResult {
   if (!shift) return { isLate: false, lateMinutes: 0, snapshot: null }
 
-  const { isoWeekday, minutesSinceMidnight } = localPartsFor(checkInAt)
+  const { date, isoWeekday, minutes: minutesSinceMidnight } = companyParts(checkInAt)
+  const graceMinutes = shift.graceMinutes ?? policyOn(date).defaultGraceMinutes
   if (!shift.workingDays.includes(isoWeekday)) {
     return { isLate: false, lateMinutes: 0, snapshot: null }
   }
 
   const startMinutes = minutesFromHHMM(shift.startTime)
-  const exceedsGrace = minutesSinceMidnight > startMinutes + shift.graceMinutes
+  const exceedsGrace = minutesSinceMidnight > startMinutes + graceMinutes
   let lateMinutes = exceedsGrace ? minutesSinceMidnight - startMinutes : 0
 
   if (lateMinutes > 0) {
@@ -86,7 +76,7 @@ export function computeLate({
     snapshot: {
       expectedStart: shift.startTime,
       expectedEnd: shift.endTime,
-      graceMinutesApplied: shift.graceMinutes,
+      graceMinutesApplied: graceMinutes,
     },
   }
 }
@@ -119,7 +109,9 @@ export async function listAllShiftsWithCounts() {
 }
 
 export async function createShift(input: CreateShiftInput) {
-  return prisma.shift.create({ data: input })
+  return prisma.shift.create({
+    data: { ...input, workingDays: input.workingDays ?? currentPolicy().workingDays },
+  })
 }
 
 export async function updateShift(id: string, input: UpdateShiftInput) {

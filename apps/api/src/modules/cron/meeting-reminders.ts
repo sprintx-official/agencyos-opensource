@@ -3,13 +3,13 @@ import { prisma } from '../../shared/lib/prisma'
 import { logger } from '../../shared/lib/logger'
 import { getIO } from '../../shared/socket'
 import { dispatch } from '../notifications/notification-dispatcher'
+import { currentPolicy } from '../../shared/lib/policy'
 
 const MINUTE_MS = 60_000
-const REMINDER_LEAD_MINUTES = 15
 
 export async function processMeetingReminders(): Promise<{ created: number; skipped: number }> {
   const now = new Date()
-  const windowEnd = new Date(now.getTime() + REMINDER_LEAD_MINUTES * MINUTE_MS)
+  const windowEnd = new Date(now.getTime() + currentPolicy().meetingReminderMinutes * MINUTE_MS)
 
   const meetings = await prisma.meeting.findMany({
     where: {

@@ -11,6 +11,7 @@ import {
   clearLeaveRecord,
 } from './attendance.hr.helpers'
 import type { AttendanceRecordDTO } from '@agencyos/types'
+import { policyOn } from '../../shared/lib/policy'
 import { isUniqueViolation } from '../_shared/prisma-errors'
 
 export async function setCheckoutTime(
@@ -240,6 +241,9 @@ export async function markLeave(
 ): Promise<AttendanceRecordDTO> {
   const date = parseLocalDate(input.date)
   const note = input.note ?? null
+  if (!policyOn(date).enabledLeaveTypes.includes(input.reason)) {
+    throw new AttendanceConflictError('TYPE_DISABLED', 'This leave type is not available')
+  }
 
   return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     const existing = await tx.attendanceRecord.findUnique({

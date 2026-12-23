@@ -6,6 +6,7 @@ import type {
   YearlyAttendanceMonth,
   YearlyAttendanceSummary,
 } from '@agencyos/types'
+import { LEAVE_KIND_DAYS } from '@agencyos/types'
 import { buildMonthlyAttendance } from './attendance.monthly'
 
 interface YearlyLeaveInput extends YearlyAttendanceLeave {
@@ -71,7 +72,7 @@ function summarizeDay(
     summary.absent += 0.5
   if (!day.leave) return
   const { kind, type, isUnpaid } = day.leave
-  const weight = kind === 'HALF_DAY' ? 0.5 : kind === 'SHORT' ? 0.25 : 1
+  const weight = LEAVE_KIND_DAYS[kind]
   summary.totalLeave += weight
   if (kind === 'HALF_DAY') summary.halfDay += weight
   if (kind === 'SHORT') summary.shortLeave += weight

@@ -4,10 +4,10 @@ import { prisma } from '../../shared/lib/prisma'
 import type { AttendanceLeaveReason, LeaveRequestDTO } from '@agencyos/types'
 import {
   anniversaryAllocations,
-  anniversaryLeaveEnabled,
   lockAnniversaryAllocations,
   periodForLeave,
 } from './leave-anniversary-allocation'
+import { anniversaryLeaveEnabled, assertLeaveTypeEnabled } from './leave-rules'
 import { LeaveError, getBalance } from './leaves.service'
 import { leaveRequestInclude, toRequestDTO } from './leaves.dto'
 
@@ -67,7 +67,7 @@ export async function approveRequest(
 ): Promise<LeaveRequestDTO> {
   const result = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     let req = await tx.leaveRequest.findUnique({ where: { id: requestId } })
-    if (req && anniversaryLeaveEnabled()) {
+    if (req && anniversaryLeaveEnabled(req.startDate)) {
       await lockAnniversaryAllocations(tx, req.userId)
       req = await tx.leaveRequest.findUnique({ where: { id: requestId } })
     }
@@ -98,7 +98,9 @@ export async function approveRequest(
       if (finalType === null) {
         throw new LeaveError('TYPE_REQUIRED', 'This request requires a leave type at approval')
       }
-      const period = anniversaryLeaveEnabled()
+      // A type accepted when the person applied stays approvable.
+      if (finalType !== req.type) assertLeaveTypeEnabled(finalType, req.startDate)
+      const period = anniversaryLeaveEnabled(req.startDate)
         ? await periodForLeave(tx, req.userId, req.startDate, req.endDate)
         : undefined
       const buckets = period

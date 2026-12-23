@@ -1,10 +1,8 @@
+import { anniversaryLeaveEnabled } from '../../leaves/leave-rules'
 import type { LeaveAllocationDTO, LeavePeriodDTO } from '@agencyos/types'
 import { type Prisma } from '@prisma/client'
 import { prisma } from '../../../shared/lib/prisma'
-import {
-  anniversaryLeaveEnabled,
-  listAnniversaryAllocations,
-} from '../../leaves/leave-anniversary-allocation'
+import { listAnniversaryAllocations } from '../../leaves/leave-anniversary-allocation'
 import { LeaveError } from '../../leaves/leave-error'
 import { listAllocations } from '../../leaves/leaves.admin.service'
 import { defineHrTool } from '../lib/hr-access'
@@ -87,7 +85,8 @@ export const getLeaveBalancesTool = defineHrTool<Input, Output>({
   inputSchema,
   handler: async (input) => {
     const asOf = input.asOf ?? companyToday()
-    const year = input.year ?? (anniversaryLeaveEnabled() ? undefined : Number(asOf.slice(0, 4)))
+    const year =
+      input.year ?? (anniversaryLeaveEnabled(utcDate(asOf)) ? undefined : Number(asOf.slice(0, 4)))
     const selection = year === undefined ? { asOf } : { year }
     if (input.userId) {
       return makeOk({

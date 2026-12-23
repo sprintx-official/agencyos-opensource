@@ -1,7 +1,11 @@
 import type { MeetingScheduleExceptionInfo, MeetingScheduleInfo, MeetingType } from '../types'
+import { DEFAULT_POLICY, type Policy } from '@agencyos/validation'
 
-export const DEFAULT_SCHEDULE_WORKING_DAYS = [1, 2, 3, 4, 5]
-const DEFAULT_SCHEDULE_TIMEZONE = 'Asia/Karachi'
+// Meeting schedules count Sunday as 0; the company rule uses ISO weekdays.
+export function scheduleWorkingDays(rules: Policy): number[] {
+  return rules.workingDays.map((day) => day % 7).sort((a, b) => a - b)
+}
+
 export const scheduleDayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 export interface NewMeetingRecurrence {
@@ -13,11 +17,11 @@ export interface NewMeetingRecurrence {
   sessionLabel: string
 }
 
-export function getInitialMeetingRecurrence(): NewMeetingRecurrence {
+export function getInitialMeetingRecurrence(rules: Policy = DEFAULT_POLICY): NewMeetingRecurrence {
   return {
     workingDays: null,
     endDate: '',
-    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || DEFAULT_SCHEDULE_TIMEZONE,
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || rules.timezone,
     teamIds: [],
     agendaText: '',
     sessionLabel: '',
@@ -148,7 +152,11 @@ export function getCurrentMonthValue(now = new Date()): string {
   return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`
 }
 
-export function getMonthDays(month: string, today = getCurrentLocalDate()): MonthDayInfo[] {
+export function getMonthDays(
+  month: string,
+  today = getCurrentLocalDate(),
+  rules: Policy = DEFAULT_POLICY,
+): MonthDayInfo[] {
   const parts = parseLocalMonth(month)
   const daysInMonth = new Date(Date.UTC(parts.year, parts.month, 0)).getUTCDate()
 
@@ -161,7 +169,7 @@ export function getMonthDays(month: string, today = getCurrentLocalDate()): Mont
       date,
       dayOfMonth,
       weekday,
-      isWeekend: weekday === 0 || weekday === 6,
+      isWeekend: !rules.workingDays.includes(weekday || 7),
       isToday: date === today,
     }
   })
@@ -186,6 +194,7 @@ export function groupScheduleExceptionsByDate(
 
 export function getInitialMeetingScheduleValues(
   schedule?: MeetingScheduleInfo | null,
+  rules: Policy = DEFAULT_POLICY,
 ): MeetingScheduleFormValues {
   if (!schedule) {
     return {
@@ -193,12 +202,12 @@ export function getInitialMeetingScheduleValues(
       meetingType: 'TEAM_MEETING',
       sessionLabel: '',
       agendaText: '',
-      timezone: DEFAULT_SCHEDULE_TIMEZONE,
+      timezone: rules.timezone,
       startDate: getCurrentLocalDate(),
       endDate: '',
       startTimeLocal: '11:00',
       durationMinutes: '30',
-      workingDays: DEFAULT_SCHEDULE_WORKING_DAYS,
+      workingDays: scheduleWorkingDays(rules),
       teamIds: [],
       participantUserIds: [],
       isActive: true,
@@ -279,10 +288,11 @@ export function buildMeetingSchedulePayload(
 export function canJoinScheduledMeetingWindow(
   meeting: { startTime: string; endTime: string },
   now = new Date(),
+  earlyJoinMinutes = DEFAULT_POLICY.meetingEarlyJoinMinutes,
 ): boolean {
   const start = new Date(meeting.startTime)
   const end = new Date(meeting.endTime)
   if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime())) return false
-  const earlyJoinMs = 15 * 60 * 1000
+  const earlyJoinMs = earlyJoinMinutes * 60 * 1000
   return now.getTime() >= start.getTime() - earlyJoinMs && now.getTime() <= end.getTime()
 }

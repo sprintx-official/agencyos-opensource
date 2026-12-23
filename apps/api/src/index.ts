@@ -103,6 +103,8 @@ import { startResumeFillWorker } from './modules/hiring/hiring-resume-fill.worke
 import { startImportParseWorker } from './modules/import/import.parse.worker'
 import { isAnthropicConfigured } from './shared/lib/anthropic'
 import { startCronJobs } from './modules/cron'
+import { policyRouter } from './modules/policy/policy.router'
+import { startPolicyRefresh } from './shared/lib/policy'
 import { initSocket } from './shared/socket'
 import {
   destroyTaskCollaboration,
@@ -200,6 +202,7 @@ app.use('/api/v1/people-overview', peopleOverviewRouter)
 app.use('/api/v1/attendance', attendanceRouter)
 app.use('/api/v1/shifts', shiftRouter)
 app.use('/api/v1/leaves', leavesRouter)
+app.use('/api/v1/policy', policyRouter)
 app.use('/api/v1/assets', assetsRouter)
 app.use('/api/v1/hiring', hiringRouter)
 app.use('/api/v1/trash', trashRouter)
@@ -252,11 +255,18 @@ if (
 ) {
   initTaskCollaboration(httpServer)
 }
-startCronJobs(io)
-
-httpServer.listen(PORT, () => {
-  logger.info(`API server running on port ${PORT}`)
-})
+// Company rules are read from memory, so they load before the first request or cron tick.
+startPolicyRefresh()
+  .then(() => {
+    startCronJobs(io)
+    httpServer.listen(PORT, () => {
+      logger.info(`API server running on port ${PORT}`)
+    })
+  })
+  .catch((err) => {
+    logger.error({ err }, 'failed to load company rules')
+    process.exit(1)
+  })
 
 const SHUTDOWN_TIMEOUT_MS = 15_000
 
