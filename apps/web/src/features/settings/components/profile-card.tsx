@@ -73,9 +73,10 @@ export function ProfileCard({ profile }: ProfileCardProps) {
               {profile?.firstName} {profile?.lastName}
             </h2>
             <span
-              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${badge?.bg} ${badge?.text} flex-shrink-0`}
+              title={user?.accessRole?.name}
+              className={`inline-block max-w-40 truncate px-2 py-0.5 rounded-full text-[11px] font-medium ${badge?.bg} ${badge?.text} flex-shrink-0`}
             >
-              {badge?.label}
+              {user?.accessRole?.name ?? badge?.label}
             </span>
           </div>
           <p className="text-sm text-muted mt-0.5 truncate">{profile?.email}</p>
