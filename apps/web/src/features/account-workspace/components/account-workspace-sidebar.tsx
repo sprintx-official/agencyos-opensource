@@ -47,6 +47,7 @@ export function AccountWorkspaceSidebar({
         <div className="flex items-center justify-between mb-3">
           <h1 className="text-base font-semibold text-ink">Accounts</h1>
           <button
+            data-manage="accounts"
             type="button"
             onClick={onCreateAccount}
             title="New account"

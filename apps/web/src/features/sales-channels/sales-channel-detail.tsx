@@ -126,6 +126,7 @@ export default function SalesChannelDetail() {
           </div>
         </div>
         <button
+          data-manage="salesChannels"
           onClick={() => setShowEdit(true)}
           className="flex-shrink-0 flex items-center gap-1.5 px-3 py-2 text-sm text-muted border border-border rounded-lg hover:text-ink hover:bg-warm transition-colors"
         >

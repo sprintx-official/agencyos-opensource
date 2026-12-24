@@ -114,6 +114,7 @@ export function ContextMenu({
         Review agent access
       </button>
       <button
+        data-manage="conversations"
         className={itemCls}
         onClick={() => {
           onEditContent()
@@ -123,6 +124,7 @@ export function ContextMenu({
         {msgType === 'system' ? 'Edit details' : 'Edit content'}
       </button>
       <button
+        data-manage="conversations"
         className={itemCls}
         onClick={() => {
           onEditTimestamp()
@@ -296,6 +298,7 @@ export function ContextMenu({
 
       <div className="my-1 border-t border-border" />
       <button
+        data-manage="conversations"
         className="w-full text-left px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 transition-colors"
         onClick={() => {
           onDelete()

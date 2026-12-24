@@ -51,6 +51,7 @@ export function ActionsCell({
     return (
       <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
         <button
+          data-manage="tasks"
           type="button"
           onClick={() => {
             onDelete(task.id)
@@ -102,6 +103,7 @@ export function ActionsCell({
     <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
       {isEditable && (
         <button
+          data-manage="tasks"
           type="button"
           onClick={() => onEdit(task)}
           className="p-1 rounded text-muted hover:text-ink hover:bg-warm/50 transition-colors"
@@ -125,6 +127,7 @@ export function ActionsCell({
       )}
       {canDelete && (
         <button
+          data-manage="tasks"
           type="button"
           onClick={() => setConfirmDelete(true)}
           className="p-1 rounded text-muted hover:text-red-600 hover:bg-red-50 transition-colors"

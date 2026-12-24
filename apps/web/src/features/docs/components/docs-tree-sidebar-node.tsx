@@ -110,6 +110,7 @@ export function TreeSidebarNode({
         <div className="hidden group-hover:flex items-center gap-0.5 shrink-0">
           {canHaveChildren && (
             <button
+              data-manage="docs"
               onClick={(e) => {
                 e.stopPropagation()
                 onAddSubPageUnder(doc.id)

@@ -1,3 +1,4 @@
+import { useCanManage } from '@/shared/lib/access'
 import { CalendarDays } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import { toast } from 'sonner'
@@ -11,6 +12,7 @@ interface DateCellPickerProps {
 }
 
 export function DateCellPicker({ value, onSave, readOnly }: DateCellPickerProps) {
+  const canManage = useCanManage('')
   const [open, setOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -47,7 +49,8 @@ export function DateCellPicker({ value, onSave, readOnly }: DateCellPickerProps)
   const display = value
     ? formatDateOnly(value, { year: 'numeric', month: 'short', day: 'numeric' })
     : '—'
-  if (readOnly) return <span className="block w-full truncate text-sm text-muted">{display}</span>
+  if (readOnly || !canManage)
+    return <span className="block w-full truncate text-sm text-muted">{display}</span>
   return (
     <>
       <button

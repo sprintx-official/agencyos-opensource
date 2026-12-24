@@ -170,6 +170,7 @@ export function TaskDetailBugSections({
           </div>
           {!verified && canEdit ? (
             <button
+              data-manage="tasks"
               type="button"
               onClick={() => onFieldChange('status', 'DONE')}
               className="h-8 rounded-lg bg-tag-green-text px-3.5 text-xs font-medium text-white transition-opacity hover:opacity-90"

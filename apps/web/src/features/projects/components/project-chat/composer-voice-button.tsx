@@ -6,6 +6,7 @@ interface Props {
 export function ComposerVoiceButton({ disabled, onStart }: Props) {
   return (
     <button
+      data-manage="conversations"
       type="button"
       onClick={onStart}
       className="p-1.5 text-muted hover:text-ink transition-colors rounded-md hover:bg-surface"

@@ -30,7 +30,13 @@ export function AccountTeamDialog({ account, onClose }: AccountTeamDialogProps) 
 
   const assignments = (account.assignments ?? []).filter((a) => a.user.id !== account.createdById)
   const candidates = users
-    .filter((u) => u.status === 'ACTIVE' && u.role !== 'BUILDER' && u.role !== 'CLIENT')
+    .filter(
+      (u) =>
+        u.status === 'ACTIVE' &&
+        u.role !== 'CLIENT' &&
+        // A custom role is stored as a builder; only one with Accounts can be assigned.
+        (u.accessRole ? !!u.accessRole.modules?.accounts : u.role !== 'BUILDER'),
+    )
     .map((u) => ({
       id: u.id,
       firstName: u.firstName,

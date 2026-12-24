@@ -20,6 +20,7 @@ export function AccountMeetingsTab({ accountId }: { accountId: string }) {
       {canCreate && (
         <div className="flex justify-end pb-2">
           <button
+            data-manage="accounts"
             type="button"
             onClick={() => setShowCreate(true)}
             className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-surface transition-colors hover:bg-accent"

@@ -3,13 +3,17 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { CUSTOM_ROLE_BASE } from '@agencyos/types'
+import { useAccessRoles } from '@/features/access-roles/hooks'
+import { customRoleId, customRoleOptions } from '@/features/access-roles/role-options'
 import { useAuthStore } from '@/shared/lib/auth'
 import { useInviteUser } from '../hooks/use-team'
 import { InviteClientModal } from './invite-client-modal'
 
 const inviteFormSchema = z.object({
   email: z.string().email('Invalid email address'),
-  role: z.enum(['OWNER', 'BD', 'BD_MANAGER', 'BD_INTERN', 'BUILDER', 'TEAM_LEAD', 'HR', 'CLIENT']),
+  // A built-in role, or a custom one as `custom:<id>`.
+  role: z.string().min(1, 'Role is required'),
 })
 
 type InviteForm = z.infer<typeof inviteFormSchema>
@@ -22,6 +26,8 @@ export function InviteForm() {
     currentUser?.role === 'BD' ||
     currentUser?.role === 'BD_MANAGER'
 
+  const { data: accessRoles } = useAccessRoles(canInviteOwner)
+
   const roleOptions = [
     { value: 'BD', label: 'BD' },
     { value: 'BD_MANAGER', label: 'BD Manager' },
@@ -31,6 +37,7 @@ export function InviteForm() {
     { value: 'HR', label: 'HR' },
     ...(canInviteOwner ? [{ value: 'OWNER', label: 'Owner' }] : []),
     ...(canInviteClient ? [{ value: 'CLIENT', label: 'Client' }] : []),
+    ...customRoleOptions(accessRoles),
   ]
 
   const [clientModalOpen, setClientModalOpen] = useState<{ email: string } | null>(null)
@@ -54,7 +61,10 @@ export function InviteForm() {
       setClientModalOpen({ email: data.email })
       return
     }
-    inviteMutation.mutate(data)
+    const accessRoleId = customRoleId(data.role)
+    inviteMutation.mutate(
+      accessRoleId ? { email: data.email, role: CUSTOM_ROLE_BASE, accessRoleId } : data,
+    )
   })
 
   return (
@@ -95,9 +105,7 @@ export function InviteForm() {
           <SelectMenu
             value={watch('role') ?? 'BD'}
             options={roleOptions}
-            onChange={(role) =>
-              setValue('role', role as InviteForm['role'], { shouldValidate: true })
-            }
+            onChange={(role) => setValue('role', role, { shouldValidate: true })}
             ariaLabel="Role"
           />
           {errors.role && <p className="text-xs text-tag-red-text mt-1">{errors.role.message}</p>}

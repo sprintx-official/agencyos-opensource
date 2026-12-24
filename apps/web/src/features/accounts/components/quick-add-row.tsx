@@ -95,7 +95,7 @@ export function QuickAddRow({ inputRef }: { inputRef?: React.RefObject<HTMLInput
   }
 
   return (
-    <div className="border-b border-dashed border-border">
+    <div className="border-b border-dashed border-border" data-manage="accounts">
       <div className="px-5 py-3">
         <input
           ref={inputRef}
@@ -155,6 +155,7 @@ export function QuickAddRow({ inputRef }: { inputRef?: React.RefObject<HTMLInput
             className="flex-1 text-sm bg-white border border-border rounded-lg px-3 py-1.5 outline-none"
           />
           <button
+            data-manage="accounts"
             type="button"
             onClick={saveUrl}
             className="text-[11px] px-3 py-1.5 rounded-lg bg-ink text-surface"

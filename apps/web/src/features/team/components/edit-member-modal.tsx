@@ -5,6 +5,12 @@ import { useAuthStore } from '@/shared/lib/auth'
 import { Modal } from '@/shared/components/modal'
 import type { User } from '@agencyos/types'
 import { useDesignationSuggestions, useUpdateMember } from '../hooks/use-team'
+import { useAccessRoles } from '@/features/access-roles/hooks'
+import {
+  customRoleId,
+  customRoleOptions,
+  customRoleValue,
+} from '@/features/access-roles/role-options'
 import { useActiveShifts } from '@/features/attendance/hooks/use-shifts'
 
 interface EditMemberModalProps {
@@ -43,7 +49,7 @@ export function EditMemberModal({ user, onClose }: EditMemberModalProps) {
       lastName: user.lastName || '',
       phone: user.phone || '',
       designation: user.designation || '',
-      role: user.role,
+      role: user.accessRole ? customRoleValue(user.accessRole.id) : user.role,
       shiftId: user.shift?.id ?? '',
     })
   }, [user])
@@ -63,6 +69,8 @@ export function EditMemberModal({ user, onClose }: EditMemberModalProps) {
     })),
   ]
   const updateMember = useUpdateMember(user.id, onClose)
+  const { data: accessRoles } = useAccessRoles(isOwner)
+  const savedRole = user.accessRole ? customRoleValue(user.accessRole.id) : user.role
 
   const saveMember = () => {
     const { role, email, designation } = form
@@ -75,7 +83,8 @@ export function EditMemberModal({ user, onClose }: EditMemberModalProps) {
     const nextShiftId = form.shiftId === '' ? null : form.shiftId
     updateMember.mutate({
       profile,
-      role: role !== user.role ? role : null,
+      role: role !== savedRole && !customRoleId(role) ? role : null,
+      accessRoleId: role !== savedRole ? customRoleId(role) : null,
       designation:
         isHrOrOwner && trimmedDesignation !== (user.designation ?? '')
           ? { designation: trimmedDesignation === '' ? null : trimmedDesignation }
@@ -154,7 +163,7 @@ export function EditMemberModal({ user, onClose }: EditMemberModalProps) {
                 <label className={labelClass}>Role</label>
                 <SelectMenu
                   value={form.role}
-                  options={ROLE_OPTIONS}
+                  options={[...ROLE_OPTIONS, ...customRoleOptions(accessRoles)]}
                   onChange={(role) => setForm({ ...form, role })}
                   ariaLabel="Role"
                 />

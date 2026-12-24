@@ -192,6 +192,7 @@ export function Accounts() {
             />
           </div>
           <button
+            data-manage="accounts"
             onClick={() => quickAddRef.current?.focus()}
             className="flex items-center gap-2 bg-accent text-surface text-sm font-medium px-4 py-1.5 rounded-lg hover:bg-accent/90 transition-colors"
           >

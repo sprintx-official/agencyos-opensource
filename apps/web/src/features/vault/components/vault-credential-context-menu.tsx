@@ -81,6 +81,7 @@ export function VaultCredentialContextMenu({
       )}
       {canEdit && (
         <button
+          data-manage="projects"
           onClick={() => {
             onEdit()
             onClose()
@@ -106,6 +107,7 @@ export function VaultCredentialContextMenu({
       )}
       {canEdit && !confirmingDelete && (
         <button
+          data-manage="projects"
           onClick={() => setConfirmingDelete(true)}
           className="w-full text-left px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 flex items-center gap-2"
         >

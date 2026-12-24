@@ -138,6 +138,7 @@ export function MessageThreadHeader({
             {!readOnly && (
               <>
                 <button
+                  data-manage="conversations"
                   onClick={onEdit}
                   className="flex items-center gap-1.5 text-xs text-muted hover:text-ink px-2.5 py-1.5 rounded-lg hover:bg-warm border border-border transition-colors"
                   title="Edit conversation"

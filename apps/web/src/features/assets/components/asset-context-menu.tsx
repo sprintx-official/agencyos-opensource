@@ -100,19 +100,19 @@ export function AssetContextMenu({
       </button>
 
       {isAssigned ? (
-        <button className={ITEM} onClick={() => run(onReturn)}>
+        <button data-manage="assets" className={ITEM} onClick={() => run(onReturn)}>
           <Icon path={ICONS.return} />
           Unassign / return…
         </button>
       ) : canAssign ? (
-        <button className={ITEM} onClick={() => run(onAssign)}>
+        <button data-manage="assets" className={ITEM} onClick={() => run(onAssign)}>
           <Icon path={ICONS.assign} />
           Assign to…
         </button>
       ) : null}
 
       {!isRetired && (
-        <button className={ITEM} onClick={() => run(onEdit)}>
+        <button data-manage="assets" className={ITEM} onClick={() => run(onEdit)}>
           <Icon path={ICONS.edit} />
           Edit
         </button>
@@ -121,7 +121,7 @@ export function AssetContextMenu({
       <div className="border-t border-border my-1" />
 
       {!isRetired && (
-        <button className={ITEM} onClick={() => run(onToggleRepair)}>
+        <button data-manage="assets" className={ITEM} onClick={() => run(onToggleRepair)}>
           <Icon path={ICONS.repair} />
           {isRepair ? 'Clear repair' : 'Mark in repair'}
           {(isRepair || isAssigned) && (
@@ -143,6 +143,7 @@ export function AssetContextMenu({
       <div className="border-t border-border my-1" />
 
       <button
+        data-manage="assets"
         className={`${ITEM} text-red-600 hover:bg-red-50`}
         onClick={() => run(onDelete)}
         disabled={!canDelete}

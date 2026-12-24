@@ -40,6 +40,7 @@ export function RecentFailuresCard() {
               </div>
             </div>
             <button
+              data-manage="files"
               onClick={() => retry.mutate(f.attachmentId)}
               disabled={retry.isPending}
               className="text-sm border border-border rounded px-2 py-1 hover:bg-surface"

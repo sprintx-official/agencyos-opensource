@@ -116,6 +116,7 @@ export function BlockerContextMenu({
       </div>
       {STATUSES.map(({ id, label }) => (
         <button
+          data-manage="blockers"
           key={id}
           onClick={() => statusMutation.mutate(id)}
           className={`w-full text-left px-3 py-1.5 text-xs hover:bg-warm flex items-center gap-2 ${
@@ -137,6 +138,7 @@ export function BlockerContextMenu({
           <div className="border-t border-border my-1" />
           {!confirmDelete ? (
             <button
+              data-manage="blockers"
               onClick={() => setConfirmDelete(true)}
               className="w-full text-left px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 flex items-center gap-2"
             >

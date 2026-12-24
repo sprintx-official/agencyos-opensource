@@ -243,6 +243,7 @@ export function EntityCommentReactions({
       })}
       {!disabled && (
         <button
+          data-manage=""
           ref={pickerAnchorRef}
           type="button"
           aria-label="Add reaction"

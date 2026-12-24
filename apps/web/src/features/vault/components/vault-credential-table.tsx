@@ -300,6 +300,7 @@ export function VaultCredentialTable({
                         </button>
                       )}
                       <button
+                        data-manage="projects"
                         onClick={() => onEdit(cred)}
                         className="text-muted hover:text-ink p-1 transition-colors"
                         title="Edit"
@@ -319,6 +320,7 @@ export function VaultCredentialTable({
                         </svg>
                       </button>
                       <button
+                        data-manage="projects"
                         onClick={() => setConfirmDeleteId(cred.id)}
                         className="text-muted hover:text-tag-red-text p-1 transition-colors"
                         title="Delete"

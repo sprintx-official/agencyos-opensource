@@ -1,3 +1,4 @@
+import { useCanManage } from '@/shared/lib/access'
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
@@ -57,7 +58,8 @@ function TaskDetailModalContent() {
   const location = useLocation()
   const queryClient = useQueryClient()
   const user = useAuthStore((s) => s.user)
-  const readOnly = isClient(user?.role)
+  const mayManageTasks = useCanManage('tasks')
+  const readOnly = isClient(user?.role) || !mayManageTasks
   const [localTask, setLocalTask] = useState<TaskInfo | null>(null)
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved')
   const [focusedEditor, setFocusedEditor] = useState<TaskEditorFocus>(null)

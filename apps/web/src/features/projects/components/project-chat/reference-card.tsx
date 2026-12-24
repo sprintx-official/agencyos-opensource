@@ -95,6 +95,7 @@ export function ReferenceCard({ reference, messageId }: Props) {
         <span className="flex-1">{lockedLabel(reference)}</span>
         {reference.type === 'doc' && messageId && (
           <button
+            data-manage="conversations"
             type="button"
             disabled={requested || requesting}
             onClick={handleRequest}

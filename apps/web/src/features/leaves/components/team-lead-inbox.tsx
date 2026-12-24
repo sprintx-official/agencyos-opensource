@@ -108,6 +108,7 @@ export function TeamLeadInbox() {
                       </td>
                       <td className="py-2 px-4 text-right">
                         <button
+                          data-manage="attendance"
                           type="button"
                           onClick={() => {
                             if (isFinalApprover && r.type === null && r.kind !== 'SHORT') {
@@ -134,6 +135,7 @@ export function TeamLeadInbox() {
                               : 'Endorse'}
                         </button>
                         <button
+                          data-manage="attendance"
                           type="button"
                           onClick={() => setRejectId(r.id)}
                           className="text-xs text-tag-red-text hover:underline cursor-pointer"

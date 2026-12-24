@@ -9,6 +9,7 @@ interface AuthState {
   user: AuthUser | null
   setAuth: (token: string, user: AuthUser) => void
   setAccessToken: (token: string) => void
+  setUser: (user: AuthUser) => void
   clearAuth: () => void
   logout: () => void
 }
@@ -20,6 +21,7 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       setAuth: (accessToken, user) => set({ accessToken, user }),
       setAccessToken: (accessToken) => set({ accessToken }),
+      setUser: (user) => set({ user }),
       clearAuth: () => {
         set({ accessToken: null, user: null })
         clearPresignedCache()

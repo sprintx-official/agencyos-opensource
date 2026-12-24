@@ -35,6 +35,7 @@ export function EmployeeContextMenu({ position, onClose, onDelete }: Props) {
       style={{ left: adjusted?.left ?? position.x, top: adjusted?.top ?? position.y }}
     >
       <button
+        data-manage="employees"
         type="button"
         role="menuitem"
         onClick={() => {

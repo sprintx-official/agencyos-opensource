@@ -60,6 +60,7 @@ export function AnalyticsDraftRow({ draft, pending, onChange, onSave, onClear }:
       <td className="px-3 py-2">
         <div className="flex items-center justify-end gap-1">
           <button
+            data-manage="salesChannels"
             type="button"
             aria-label="Save analytics entry"
             title="Save entry"

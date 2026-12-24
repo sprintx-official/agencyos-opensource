@@ -24,6 +24,7 @@ export function ActionsCell({
     return (
       <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
         <button
+          data-manage="projects"
           type="button"
           onClick={() => {
             onDelete(deliverable.id)
@@ -74,6 +75,7 @@ export function ActionsCell({
   return (
     <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
       <button
+        data-manage="projects"
         type="button"
         onClick={() => onEdit(deliverable)}
         className="p-1 rounded text-muted hover:text-ink hover:bg-warm/50 transition-colors"
@@ -95,6 +97,7 @@ export function ActionsCell({
         </svg>
       </button>
       <button
+        data-manage="projects"
         type="button"
         onClick={() => setConfirmDelete(true)}
         className="p-1 rounded text-muted hover:text-red-600 hover:bg-red-50 transition-colors"

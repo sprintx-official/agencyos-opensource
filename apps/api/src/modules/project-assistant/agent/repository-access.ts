@@ -1,3 +1,4 @@
+import { mayUse } from '../../../shared/access/access-state'
 import { z } from 'zod'
 import { verifyPat } from '../../personal-access-tokens/pat.service'
 import {
@@ -134,6 +135,7 @@ async function handle(
       !identity ||
       !identity.pat.scopes.includes('bd:read') ||
       identity.user.role === 'CLIENT' ||
+      !mayUse(identity.user.id, ['projects']) ||
       !plan.actorUserId ||
       identity.user.id !== plan.actorUserId ||
       process.env.GITHUB_INTEGRATION_ENABLED !== 'true'

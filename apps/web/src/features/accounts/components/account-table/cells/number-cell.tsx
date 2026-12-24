@@ -69,6 +69,7 @@ export function NumberCell({ value, prefix, onSave }: NumberCellProps) {
 
   return (
     <button
+      data-manage-value="accounts"
       type="button"
       onClick={() => !(prefix && hideFinance) && setEditing(true)}
       disabled={!!prefix && hideFinance}

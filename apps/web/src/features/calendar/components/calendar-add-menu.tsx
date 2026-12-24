@@ -19,6 +19,7 @@ export function CalendarAddMenu({
   return (
     <div className="relative">
       <button
+        data-manage="calendar"
         onClick={() => setOpen(!open)}
         className="flex items-center gap-2 px-4 py-2.5 bg-accent text-surface rounded-xl text-sm font-medium hover:bg-accent/90 transition-colors"
       >

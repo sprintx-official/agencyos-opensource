@@ -1,3 +1,4 @@
+import { accessStateOf, mayUse } from '../../shared/access/access-state'
 import { verifyAccessToken } from '../../shared/lib/tokens'
 import { canWriteTask, findAccessibleTask } from './tasks.service'
 
@@ -30,10 +31,13 @@ export async function authenticateTaskCollaboration(input: {
   }
 
   const { taskId } = parseTaskCollaborationDocumentName(input.documentName)
+  if (!mayUse(identity.userId, ['tasks'])) throw new Error('Task access denied')
+  identity = { ...identity, role: accessStateOf(identity.userId)?.role ?? identity.role }
   const task = await findAccessibleTask(identity, taskId)
   if (!task) throw new Error('Task access denied')
 
-  if (!(await canWriteTask(identity, task))) input.connectionConfig.readOnly = true
+  if (!mayUse(identity.userId, ['tasks'], true) || !(await canWriteTask(identity, task)))
+    input.connectionConfig.readOnly = true
 
   return { taskId, userId: identity.userId, role: identity.role }
 }

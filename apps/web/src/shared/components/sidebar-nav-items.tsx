@@ -223,6 +223,18 @@ export const navItems = [
 
 export const adminItems = [
   {
+    label: 'Access Roles',
+    path: '/access-roles',
+    roles: ['OWNER'],
+    mobileHidden: true,
+    icon: (
+      <NavIcon>
+        <path d="M12 3 4 6v6c0 4.5 3.4 7.7 8 9 4.6-1.3 8-4.5 8-9V6l-8-3Z" />
+        <path d="m9 12 2 2 4-4" />
+      </NavIcon>
+    ),
+  },
+  {
     label: 'Import Chat',
     path: '/import',
     roles: ['OWNER', ...BD_ROLES],

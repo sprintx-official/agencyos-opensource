@@ -30,7 +30,7 @@ type EmployeeUpdate = Partial<EmployeeInput> & {
 
 export class EmployeeServiceError extends Error {
   constructor(
-    public code: 'NOT_FOUND' | 'VALIDATION' | 'CONFLICT',
+    public code: 'NOT_FOUND' | 'VALIDATION' | 'CONFLICT' | 'FORBIDDEN',
     message: string,
   ) {
     super(message)

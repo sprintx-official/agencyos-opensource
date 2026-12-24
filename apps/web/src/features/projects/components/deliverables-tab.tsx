@@ -109,6 +109,7 @@ export function DeliverablesTab({
           </div>
           {(userRole === 'OWNER' || isBdEquivalent(userRole)) && (
             <button
+              data-manage="projects"
               onClick={onAdd}
               className="flex items-center gap-2 px-4 py-2 bg-ink text-surface text-sm font-medium rounded-lg hover:bg-accent transition-colors"
             >

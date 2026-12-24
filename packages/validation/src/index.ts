@@ -53,3 +53,4 @@ export * from './agent-review'
 
 export * from './teams'
 export * from './holiday'
+export * from './access-role'

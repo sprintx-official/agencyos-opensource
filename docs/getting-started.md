@@ -131,7 +131,7 @@ To try the app with every screen filled in, set `DEMO_USER_PASSWORD` (at least 1
 pnpm db:seed:demo
 ```
 
-It adds one login per role (`demo.owner@example.com`, `demo.builder@example.com` and so on, listed when it finishes) with invented accounts, projects, tasks, chat, attendance and more. Dates are relative to the day you run it. Re-running adds only what is missing and resets the demo passwords. It refuses to run when `NODE_ENV` is `production` or the database is not on this machine. Files are uploaded only if object storage is reachable.
+It adds one login per role (`demo.owner@example.com`, `demo.builder@example.com` and so on, listed when it finishes) with invented accounts, projects, tasks, chat, attendance and more. Dates are relative to the day you run it. Re-running adds only what is missing and resets the demo passwords. It also adds two custom access roles, each with a login (`demo.coordinator@example.com`, `demo.people@example.com`). It refuses to run when `NODE_ENV` is `production` or the database is not on this machine. Files are uploaded only if object storage is reachable.
 
 `db:push` is disabled; change the schema with `pnpm db:migrate:dev`. `db:reset` drops `agencyos_dev`.
 

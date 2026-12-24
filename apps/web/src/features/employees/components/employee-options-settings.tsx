@@ -83,6 +83,7 @@ function OptionsList({ kind, options }: { kind: EmployeeOptionKind; options: Emp
             />
           </div>
           <button
+            data-manage="employees"
             type="submit"
             disabled={save.isPending || !name.trim()}
             className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-ink px-3 text-sm font-medium text-panel disabled:opacity-50"
@@ -96,6 +97,7 @@ function OptionsList({ kind, options }: { kind: EmployeeOptionKind; options: Emp
               <li key={option} className="flex items-center justify-between gap-2 py-2">
                 <span className="wrap-break-word text-sm text-ink">{option}</span>
                 <button
+                  data-manage="employees"
                   type="button"
                   disabled={save.isPending}
                   aria-label={`Remove ${option} from ${label} options`}

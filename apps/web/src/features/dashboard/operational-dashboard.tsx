@@ -1,3 +1,4 @@
+import { useCanSee } from '@/shared/lib/access'
 import { useState } from 'react'
 import { useAuthStore } from '@/shared/lib/auth'
 import { useDashboardStats } from './api'
@@ -21,6 +22,8 @@ export function OperationalDashboard() {
   const [selectedOpportunityId, setSelectedOpportunityId] = useState<string | null>(null)
   const user = useAuthStore((s) => s.user)
   const role = user?.role || 'BUILDER'
+  // Hours are attendance data; a custom role may have the dashboard without them.
+  const showHours = useCanSee()({ path: '/attendance' })
   const isHr = role === 'HR'
   const isBuilder = role === 'BUILDER'
   const showFiverrLeads = role === 'BD' || role === 'BD_MANAGER'
@@ -69,7 +72,7 @@ export function OperationalDashboard() {
 
       {!isHr && stats && (
         <>
-          {isBuilder && (
+          {isBuilder && showHours && (
             <div className="mt-6">
               <HoursPanel />
             </div>

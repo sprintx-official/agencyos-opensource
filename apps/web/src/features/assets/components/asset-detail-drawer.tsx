@@ -115,6 +115,7 @@ export function AssetDetailDrawer({ assetId, onClose }: { assetId: string; onClo
                 <div className="flex items-center gap-1">
                   {asset && !assigned && (
                     <button
+                      data-manage="assets"
                       type="button"
                       onClick={() => setDeleteOpen(true)}
                       title="Delete asset"
@@ -248,6 +249,7 @@ export function AssetDetailDrawer({ assetId, onClose }: { assetId: string; onClo
               <div className="px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] border-t border-border bg-surface flex gap-2 shrink-0">
                 {assigned ? (
                   <button
+                    data-manage="assets"
                     type="button"
                     onClick={() => setReturnOpen(true)}
                     className="flex-1 text-sm bg-ink text-white rounded-lg px-3 py-2 hover:opacity-90 cursor-pointer"
@@ -256,6 +258,7 @@ export function AssetDetailDrawer({ assetId, onClose }: { assetId: string; onClo
                   </button>
                 ) : (
                   <button
+                    data-manage="assets"
                     type="button"
                     onClick={() => setAssignOpen(true)}
                     disabled={!canAssign}
@@ -265,6 +268,7 @@ export function AssetDetailDrawer({ assetId, onClose }: { assetId: string; onClo
                   </button>
                 )}
                 <button
+                  data-manage="assets"
                   type="button"
                   onClick={() => setEditOpen(true)}
                   className="flex-1 text-sm text-ink border border-border rounded-lg px-3 py-2 hover:bg-warm cursor-pointer"

@@ -121,6 +121,7 @@ function FileRow({
         {canShare && (
           <>
             <button
+              data-manage="files"
               onClick={() => setShareOpen((o) => !o)}
               className="p-1.5 text-muted hover:text-ink hover:bg-warm rounded-lg transition-colors"
               title="Share"
@@ -173,6 +174,7 @@ function FileRow({
           </svg>
         </button>
         <button
+          data-manage="files"
           onClick={() => onDelete(file)}
           className="p-1.5 text-muted hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
           title="Delete"

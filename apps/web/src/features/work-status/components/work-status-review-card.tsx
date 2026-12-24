@@ -60,6 +60,7 @@ function AddBenchEditor({ row }: { row: WorkStatusReviewRow }) {
     <div className="w-full">
       <div className="flex justify-end">
         <button
+          data-manage="employees teamAttendance"
           type="button"
           aria-expanded={open}
           aria-controls={editorId}
@@ -203,6 +204,7 @@ export function WorkStatusReviewCard({
                       {canReviewRow ? (
                         <span className="flex gap-1">
                           <button
+                            data-manage="employees teamAttendance"
                             type="button"
                             disabled={review.isPending}
                             onClick={() => review.mutate({ id: request.id, decision: 'reject' })}
@@ -211,6 +213,7 @@ export function WorkStatusReviewCard({
                             Reject
                           </button>
                           <button
+                            data-manage="employees teamAttendance"
                             type="button"
                             disabled={review.isPending}
                             onClick={() => review.mutate({ id: request.id, decision: 'approve' })}

@@ -109,6 +109,7 @@ export function AttendanceRowMenu({
     >
       {canAddAttendance && onAddAttendance && (
         <button
+          data-manage="teamAttendance"
           type="button"
           onClick={onAddAttendance}
           className="block w-full rounded-md px-3 py-1.5 text-left hover:bg-warm cursor-pointer"
@@ -117,6 +118,7 @@ export function AttendanceRowMenu({
         </button>
       )}
       <button
+        data-manage="teamAttendance"
         type="button"
         disabled={!canSetCheckout}
         onClick={onSetCheckout}
@@ -125,6 +127,7 @@ export function AttendanceRowMenu({
         Set checkout time
       </button>
       <button
+        data-manage="teamAttendance"
         type="button"
         disabled={!canEdit}
         onClick={onEditTimes}
@@ -142,6 +145,7 @@ export function AttendanceRowMenu({
       </button>
       {onMarkLeave && (
         <button
+          data-manage="teamAttendance"
           type="button"
           onClick={onMarkLeave}
           className="block w-full rounded-md px-3 py-1.5 text-left hover:bg-warm cursor-pointer"
@@ -150,6 +154,7 @@ export function AttendanceRowMenu({
         </button>
       )}
       <button
+        data-manage="teamAttendance"
         type="button"
         onClick={onMarkNoShow}
         className="block w-full rounded-md px-3 py-1.5 text-left text-tag-red-text hover:bg-warm cursor-pointer"

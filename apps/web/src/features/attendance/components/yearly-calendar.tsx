@@ -131,6 +131,7 @@ export function YearlyCalendar({
               selected.date <= todayLocalStr() && (
                 <div className="w-72 border border-border bg-white px-3.5 py-3">
                   <button
+                    data-manage="teamAttendance"
                     type="button"
                     className="cursor-pointer text-xs font-medium text-accent hover:underline"
                     onClick={() => {
@@ -146,6 +147,7 @@ export function YearlyCalendar({
             {onManageLeave && !selected.notEmployed && (
               <div className="w-72 border border-border bg-white px-3.5 py-3">
                 <button
+                  data-manage="teamAttendance"
                   type="button"
                   className="cursor-pointer text-xs font-medium text-accent hover:underline"
                   onClick={() => {

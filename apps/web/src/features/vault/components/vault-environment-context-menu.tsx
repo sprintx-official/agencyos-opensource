@@ -82,6 +82,7 @@ export function VaultEnvironmentContextMenu({
       {env.canManage ? (
         <>
           <button
+            data-manage="projects"
             onClick={() => {
               onShare()
               onClose()
@@ -108,6 +109,7 @@ export function VaultEnvironmentContextMenu({
             Manage access…
           </button>
           <button
+            data-manage="projects"
             onClick={() => {
               onRename()
               onClose()
@@ -132,6 +134,7 @@ export function VaultEnvironmentContextMenu({
           </button>
           {!confirmingDelete && (
             <button
+              data-manage="projects"
               onClick={() => setConfirmingDelete(true)}
               className="w-full text-left px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 flex items-center gap-2"
             >

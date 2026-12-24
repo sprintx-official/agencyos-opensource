@@ -1,3 +1,4 @@
+import { effectiveRole } from '../../shared/access/access-state'
 import { prisma } from '../../shared/lib/prisma'
 import type { Prisma, AccountStatus } from '@prisma/client'
 import { bdWhereClause } from './accounts.service'
@@ -19,7 +20,9 @@ export async function bulkAssign(ctx: Ctx, ids: string[], assigneeId: string) {
     where: { id: assigneeId },
     select: { role: true },
   })
-  if (assignee?.role === 'BUILDER') throw new BuilderNotAssignableError()
+  if (assignee && effectiveRole(assigneeId, assignee.role, 'accounts') === 'BUILDER') {
+    throw new BuilderNotAssignableError()
+  }
   const accessFilter = bdWhereClause(ctx.userId, ctx.role)
   return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     const allowed = await tx.account.findMany({

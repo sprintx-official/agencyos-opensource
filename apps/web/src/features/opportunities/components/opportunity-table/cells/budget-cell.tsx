@@ -65,6 +65,7 @@ export function BudgetCell({ budget, budgetType, fitContent = false, onSave }: P
   return (
     <>
       <button
+        data-manage-value="opportunities"
         ref={triggerRef}
         type="button"
         onClick={() => !hideFinance && setOpen((o) => !o)}

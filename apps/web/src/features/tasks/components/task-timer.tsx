@@ -175,6 +175,7 @@ export function TaskTimer({
             </button>
           ) : (
             <button
+              data-manage="tasks"
               type="button"
               aria-label="Start timer"
               onClick={handleStart}
@@ -195,6 +196,7 @@ export function TaskTimer({
 
           {onLoggedClick ? (
             <button
+              data-manage="tasks"
               ref={loggedButtonRef}
               type="button"
               onClick={onLoggedClick}
@@ -206,6 +208,7 @@ export function TaskTimer({
 
           {(isRunning && isThisTask) || isPaused ? (
             <button
+              data-manage="tasks"
               type="button"
               aria-label="Stop and log time"
               onClick={handleStop}

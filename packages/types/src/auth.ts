@@ -1,3 +1,4 @@
+import type { AccessRoleSummary } from './access'
 import type { TeamRole } from './user'
 
 type AuthUserBase = {
@@ -7,6 +8,8 @@ type AuthUserBase = {
   lastName: string
   avatarUrl: string | null
   hideFinance?: boolean
+  /** Set when a custom role limits this account. */
+  accessRole?: AccessRoleSummary | null
 }
 
 export type AuthUser =

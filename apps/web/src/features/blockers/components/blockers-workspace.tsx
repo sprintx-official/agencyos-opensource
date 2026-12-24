@@ -160,6 +160,7 @@ export function BlockersWorkspace({ projectId, assignedToId, embedded }: Blocker
             </button>
           </div>
           <button
+            data-manage="blockers"
             onClick={() => setShowCreateForm(true)}
             className="bg-accent text-white hover:bg-accent/90 rounded-lg px-4 py-2 text-sm font-medium"
           >

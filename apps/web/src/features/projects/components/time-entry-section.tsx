@@ -126,6 +126,7 @@ export function TimeEntrySection({ projectId, deliverableId, hourlyRate }: TimeE
           Time Entries
         </h3>
         <button
+          data-manage="projects"
           onClick={() => setShowForm(!showForm)}
           className="text-xs text-muted hover:text-ink transition-colors flex items-center gap-1"
         >
@@ -290,6 +291,7 @@ export function TimeEntrySection({ projectId, deliverableId, hourlyRate }: TimeE
                   </div>
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                     <button
+                      data-manage="projects"
                       onClick={() => startEdit(entry)}
                       className="text-muted hover:text-ink p-1 transition-colors"
                       title="Edit"
@@ -309,6 +311,7 @@ export function TimeEntrySection({ projectId, deliverableId, hourlyRate }: TimeE
                       </svg>
                     </button>
                     <button
+                      data-manage="projects"
                       onClick={() => deleteMutation.mutate(entry.id)}
                       disabled={deleteMutation.isPending}
                       className="text-muted hover:text-tag-red-text p-1 transition-colors disabled:opacity-50"

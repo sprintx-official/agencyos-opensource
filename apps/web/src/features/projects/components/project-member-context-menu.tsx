@@ -62,6 +62,7 @@ export function ProjectMemberContextMenu({
     >
       {!confirmRemove ? (
         <button
+          data-manage="projects"
           type="button"
           role="menuitem"
           onClick={() => setConfirmRemove(true)}

@@ -1,3 +1,4 @@
+import { accessStateOf, mayUse } from '../../shared/access/access-state'
 import { verifyAccessToken } from '../../shared/lib/tokens'
 import { loadClientProjectIds } from '../../shared/middleware/client-gate'
 import { canAccessDoc, type Permission } from './docs.access.service'
@@ -32,11 +33,14 @@ export async function authenticateDocumentCollaboration(input: {
   }
 
   const { docId } = parseDocumentCollaborationDocumentName(input.documentName)
+  if (!mayUse(identity.userId, ['docs'])) throw new Error('Document access denied')
+  identity = { ...identity, role: accessStateOf(identity.userId)?.role ?? identity.role }
   const clientProjectIds =
     identity.role === 'CLIENT' ? await loadClientProjectIds(identity.userId) : undefined
   const access = await canAccessDoc(identity.userId, docId, identity.role, clientProjectIds)
   if (!access.allowed) throw new Error('Document access denied')
-  if (access.permission === 'VIEW') input.connectionConfig.readOnly = true
+  if (access.permission === 'VIEW' || !mayUse(identity.userId, ['docs'], true))
+    input.connectionConfig.readOnly = true
 
   return {
     docId,

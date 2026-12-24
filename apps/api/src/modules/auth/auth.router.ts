@@ -55,6 +55,15 @@ authRouter.post('/refresh', refreshLimit, async (req: Request, res: Response) =>
   res.json({ accessToken })
 })
 
+authRouter.get(
+  '/me',
+  authenticate,
+  clientGate({ allow: 'both' }),
+  async (req: AuthRequest, res: Response) => {
+    res.json({ user: await authService.currentUser(req.user!.userId) })
+  },
+)
+
 authRouter.post(
   '/logout',
   authenticate,

@@ -34,6 +34,7 @@ export function PlatformsCell({ value, onChange }: PlatformsCellProps) {
   return (
     <>
       <button
+        data-manage-value="accounts"
         ref={triggerRef}
         type="button"
         onClick={() => setOpen((o) => !o)}

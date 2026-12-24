@@ -49,6 +49,7 @@ export function TaskActiveTimersSection({
                 {activeTimerHours(timer)}
               </span>
               <button
+                data-manage="tasks"
                 type="button"
                 title="Stop and log timer"
                 onClick={() => onStop(timer.userId)}

@@ -74,6 +74,7 @@ export function EntityDetailMoreMenu({
           })}
           {canDelete && onDelete ? (
             <button
+              data-manage=""
               type="button"
               role="menuitem"
               onClick={() => {

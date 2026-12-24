@@ -1,3 +1,4 @@
+import { useCanManage } from '@/shared/lib/access'
 import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { DragDropContext, Droppable, Draggable, type DropResult } from '@hello-pangea/dnd'
@@ -65,6 +66,7 @@ interface AccountPipelineProps {
 }
 
 export function AccountPipeline({ clients, onStatusChange }: AccountPipelineProps) {
+  const canManage = useCanManage('accounts')
   const accountById = useMemo(() => new Map(clients.map((c) => [c.id, c])), [clients])
 
   const clientsByStatus = useMemo(() => {
@@ -126,7 +128,12 @@ export function AccountPipeline({ clients, onStatusChange }: AccountPipelineProp
                     }`}
                   >
                     {colClients.map((account, index) => (
-                      <Draggable key={account.id} draggableId={account.id} index={index}>
+                      <Draggable
+                        key={account.id}
+                        draggableId={account.id}
+                        index={index}
+                        isDragDisabled={!canManage}
+                      >
                         {(provided, snapshot) => (
                           <div
                             ref={provided.innerRef}

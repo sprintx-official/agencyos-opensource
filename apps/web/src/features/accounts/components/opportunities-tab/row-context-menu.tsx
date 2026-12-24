@@ -42,6 +42,7 @@ export function RowContextMenu({ position, onClose, onOpen, onDelete }: RowConte
         </button>
         <div className="my-1 border-t border-border" />
         <button
+          data-manage="accounts"
           className={`w-full text-left px-3 py-1.5 text-xs transition-colors ${
             confirmDelete
               ? 'text-red-700 bg-red-50 hover:bg-red-100 font-medium'

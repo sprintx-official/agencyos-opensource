@@ -166,6 +166,7 @@ export function DeliverableTasksSection({
 
           {canCreateTasks && (
             <button
+              data-manage="tasks"
               onClick={() => createAndOpenMutation.mutate()}
               disabled={createAndOpenMutation.isPending}
               className="text-xs text-muted hover:text-ink transition-colors flex items-center gap-1 disabled:opacity-50"
@@ -247,6 +248,7 @@ function TaskRow({
   return (
     <div className="group flex items-center gap-3 px-5 py-2.5 hover:bg-warm/30 transition-colors">
       <button
+        data-manage-value="tasks"
         onClick={onToggle}
         className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
           isDone ? 'bg-ink border-ink text-white' : 'border-border hover:border-ink/40'
@@ -298,6 +300,7 @@ function TaskRow({
 
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
           <button
+            data-manage="projects"
             onClick={onEdit}
             className="p-1 text-muted hover:text-ink transition-colors"
             title="Edit"
@@ -317,6 +320,7 @@ function TaskRow({
             </svg>
           </button>
           <button
+            data-manage="projects"
             onClick={onDelete}
             className="p-1 text-muted hover:text-red-500 transition-colors"
             title="Delete"

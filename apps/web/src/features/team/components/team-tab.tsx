@@ -42,11 +42,14 @@ export function TeamTab() {
   const visibleBase = users.filter((u) => !isSystemAccount(u))
   const inactiveCount = visibleBase.filter((u) => u.status === 'INACTIVE').length
   const pool = showInactive ? visibleBase : visibleBase.filter((u) => u.status !== 'INACTIVE')
-  const filteredUsers = roleFilter === 'ALL' ? pool : pool.filter((u) => u.role === roleFilter)
+  // Custom-role accounts are stored as builders but listed apart from them.
+  const filterKey = (u: User) => (u.accessRole ? 'CUSTOM' : u.role)
+  const filteredUsers =
+    roleFilter === 'ALL' ? pool : pool.filter((u) => filterKey(u) === roleFilter)
   const isClientTab = roleFilter === 'CLIENT'
 
   const countFor = (key: string) =>
-    key === 'ALL' ? pool.length : pool.filter((u) => u.role === key).length
+    key === 'ALL' ? pool.length : pool.filter((u) => filterKey(u) === key).length
 
   const filters = [
     { key: 'ALL', label: 'All' },
@@ -56,6 +59,7 @@ export function TeamTab() {
     { key: 'BUILDER', label: 'Builders' },
     { key: 'TEAM_LEAD', label: 'Team Leads' },
     { key: 'HR', label: 'HR' },
+    { key: 'CUSTOM', label: 'Custom roles' },
     { key: 'CLIENT', label: 'Clients' },
   ]
 
@@ -195,9 +199,10 @@ export function TeamTab() {
                       <td className="px-4 py-2 text-muted">{user.email}</td>
                       <td className="px-4 py-2">
                         <span
-                          className={`${role.bg} ${role.text} text-xs font-medium px-2.5 py-1 rounded-full`}
+                          title={user.accessRole?.name}
+                          className={`inline-block max-w-40 truncate align-middle ${role.bg} ${role.text} text-xs font-medium px-2.5 py-1 rounded-full`}
                         >
-                          {role.label}
+                          {user.accessRole?.name ?? role.label}
                         </span>
                       </td>
                       <td className="px-4 py-2">

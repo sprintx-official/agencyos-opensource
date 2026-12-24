@@ -70,6 +70,7 @@ export function GitHubSettingsCard() {
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {presentation.action !== 'none' && (
               <button
+                data-manage="projects"
                 type="button"
                 disabled={connect.isPending}
                 onClick={() => connect.mutate()}
@@ -103,6 +104,7 @@ export function GitHubSettingsCard() {
                 </>
               ) : (
                 <button
+                  data-manage="projects"
                   type="button"
                   onClick={() => setConfirmDisconnect(true)}
                   className="rounded-lg border border-border px-3 py-2 text-sm text-muted"

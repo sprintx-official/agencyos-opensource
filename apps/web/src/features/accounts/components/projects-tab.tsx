@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { useCanSee } from '@/shared/lib/access'
+import { NamesOnlyList } from './names-only-list'
 import { useAccountProjects } from '@/features/accounts/api'
 import { projectStatusBadge, deliverableStatusColors } from '@/shared/lib/constants'
 import { Money } from '@/shared/components/money'
@@ -30,6 +32,16 @@ interface ProjectRow {
 }
 
 export function ProjectsTab({ accountId }: { accountId: string }) {
+  const full = useCanSee()({ path: '/projects' })
+  return full ? <ProjectRows accountId={accountId} /> : <ProjectNames accountId={accountId} />
+}
+
+function ProjectNames({ accountId }: { accountId: string }) {
+  const { data = [] } = useAccountProjects<Pick<ProjectRow, 'id' | 'name'>>(accountId)
+  return <NamesOnlyList names={data.map((project) => project.name)} empty="No projects yet" />
+}
+
+function ProjectRows({ accountId }: { accountId: string }) {
   const [showCreate, setShowCreate] = useState(false)
   const [expandedProjects, setExpandedProjects] = useState<Set<string>>(new Set())
 
@@ -58,6 +70,7 @@ export function ProjectsTab({ accountId }: { accountId: string }) {
         <div className="bg-white border border-border rounded-xl p-12 text-center">
           <p className="text-muted text-sm mb-4">No projects yet</p>
           <button
+            data-manage="accounts"
             onClick={() => setShowCreate(true)}
             className="bg-accent text-surface rounded-lg px-4 py-2 text-sm font-medium hover:bg-accent/90 transition-colors"
           >
@@ -77,6 +90,7 @@ export function ProjectsTab({ accountId }: { accountId: string }) {
     <div className="space-y-4">
       <div className="flex justify-end">
         <button
+          data-manage="accounts"
           onClick={() => setShowCreate(true)}
           className="flex items-center gap-1.5 bg-accent text-surface text-sm font-medium px-4 py-1.5 rounded-lg hover:bg-accent/90 transition-colors"
         >

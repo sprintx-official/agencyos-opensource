@@ -110,6 +110,7 @@ export function DocContextMenu({
       role="menu"
     >
       <button
+        data-manage="docs"
         disabled={linkDisabled}
         onClick={() => setShowPicker(true)}
         title={linkDisabled ? linkDisabledReason : undefined}
@@ -119,6 +120,7 @@ export function DocContextMenu({
       </button>
       {(doc.projectId || doc.accountId) && !isSubPage && canEdit && (
         <button
+          data-manage="docs"
           onClick={() => {
             apply({ projectId: null, accountId: null })
             onClose()
@@ -133,6 +135,7 @@ export function DocContextMenu({
 
       {onPin && (
         <button
+          data-manage="docs"
           onClick={() => {
             onPin(doc.id, !doc.isPinned)
             onClose()
@@ -153,6 +156,7 @@ export function DocContextMenu({
 
       {onShare && (
         <button
+          data-manage="docs"
           onClick={() => {
             onShare(doc.id)
             onClose()
@@ -185,6 +189,7 @@ export function DocContextMenu({
 
       {showDelete && !confirmingDelete && (
         <button
+          data-manage="docs"
           onClick={() => setConfirmingDelete(true)}
           className="w-full text-left px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 flex items-center gap-2"
         >

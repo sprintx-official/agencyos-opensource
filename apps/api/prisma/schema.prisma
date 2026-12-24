@@ -576,6 +576,8 @@ model User {
   phone             String?
   designation       String?
   role              UserRole
+  accessRoleId      String?
+  accessRole        AccessRole?       @relation(fields: [accessRoleId], references: [id], onDelete: Restrict)
   status            UserStatus        @default(ACTIVE)
   timezone          String            @default("UTC+5")
   hideFinance       Boolean           @default(false)
@@ -736,6 +738,8 @@ model TeamMember {
 }
 
 model UserInvite {
+  accessRoleId String?
+  accessRole   AccessRole? @relation(fields: [accessRoleId], references: [id], onDelete: Restrict)
   id          String       @id @default(uuid())
   email       String
   role        UserRole
@@ -3450,4 +3454,33 @@ model PolicyVersion {
 
   @@index([effectiveFrom, createdAt])
   @@map("policy_versions")
+}
+
+/// A custom access role: a name and the modules it opens. Built-in roles stay in UserRole.
+model AccessRole {
+  id        String       @id @default(uuid())
+  name      String
+  /// Lowercased name, so names are unique whatever their casing.
+  nameKey   String       @unique
+  modules   Json
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  users     User[]
+  invites   UserInvite[]
+
+  @@map("access_roles")
+}
+
+/// Append-only history of who changed access, and when.
+model AccessRoleEvent {
+  id           String   @id @default(uuid())
+  action       String
+  summary      String
+  actorId      String
+  targetUserId String?
+  accessRoleId String?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("access_role_events")
 }

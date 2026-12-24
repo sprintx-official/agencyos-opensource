@@ -71,6 +71,7 @@ export function PostedDateEditor({ value, onChange }: PostedDateEditorProps) {
 
   return (
     <button
+      data-manage-value="opportunities"
       type="button"
       onClick={startEdit}
       className="text-xs font-medium text-ink text-right hover:bg-warm/50 rounded px-1 -mx-1 py-0.5 transition-colors cursor-text"

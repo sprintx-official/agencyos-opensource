@@ -1,6 +1,7 @@
 import type { Server } from 'socket.io'
 import { Prisma } from '@prisma/client'
 import { prisma } from '../lib/prisma'
+import { mayUse } from '../access/access-state'
 import { MESSAGE_INCLUDE } from './conversation-message-shared'
 import { nextSeq } from '../../modules/chat-sync/seq'
 import { signAllAvatars } from '../lib/avatar'
@@ -17,6 +18,7 @@ export async function emitMessageWithRefs(
 ): Promise<void> {
   if (refs.length > 0) {
     await emitWithHydratedReferences(io, roomName, refs, async (forUser) => {
+      if (!mayUse(forUser.userId, ['conversations'])) return
       io.to(`user:${forUser.userId}`).emit(event, buildPayload(forUser.references))
     })
   } else {

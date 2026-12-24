@@ -69,6 +69,7 @@ export function DocLinkPill({ doc, canEdit }: DocLinkPillProps) {
   return (
     <div ref={ref} className="relative inline-flex">
       <button
+        data-manage-value="docs"
         onClick={() => canEdit && setOpen((v) => !v)}
         disabled={!canEdit}
         className={`text-[11px] inline-flex items-center gap-1 rounded-full px-2 py-0.5 transition-colors ${

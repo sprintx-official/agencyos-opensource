@@ -81,6 +81,7 @@ export function VaultView({ scope }: VaultViewProps) {
           Vault
         </h3>
         <button
+          data-manage="projects"
           onClick={() => setCredDialog({ mode: 'add' })}
           className="flex items-center gap-2 px-4 py-2 bg-ink text-surface text-sm font-medium rounded-lg hover:bg-accent transition-colors"
         >

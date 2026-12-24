@@ -237,6 +237,7 @@ export function KanbanView({
             <span className="text-xs text-muted">{columnMeta[col.id].columnCount}</span>
             {!readOnly && (
               <button
+                data-manage="tasks"
                 type="button"
                 aria-label="Add task"
                 title="Add task"
@@ -289,6 +290,7 @@ export function KanbanView({
               {doneToggle}
               {!readOnly && (
                 <button
+                  data-manage="tasks"
                   type="button"
                   onClick={() => onAddTask?.(col.id)}
                   className="flex h-8 w-full cursor-pointer items-center gap-1 px-2 text-xs text-muted hover:text-ink"
@@ -324,6 +326,7 @@ export function KanbanView({
             </button>
             {!readOnly && (
               <button
+                data-manage="tasks"
                 type="button"
                 onClick={() => onAddTask?.(col.id)}
                 className="flex h-8 w-full cursor-pointer items-center gap-1 px-2 text-xs text-muted hover:text-ink"

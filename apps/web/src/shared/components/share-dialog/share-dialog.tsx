@@ -326,6 +326,7 @@ export function ShareDialog({
                 <>
                   No one has access yet.{' '}
                   <button
+                    data-manage=""
                     type="button"
                     onClick={() => {
                       setBrowsing(true)

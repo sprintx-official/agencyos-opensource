@@ -166,6 +166,7 @@ export function MessageReactions({
         )
       })}
       <button
+        data-manage="conversations"
         type="button"
         onClick={(e) => onOpenEmojiPicker(e.currentTarget)}
         className="inline-flex items-center justify-center w-5 h-5 rounded-full text-muted hover:text-ink transition-colors text-[11px]"
