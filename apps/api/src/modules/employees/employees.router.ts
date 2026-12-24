@@ -1,5 +1,6 @@
 import { Router, type Response } from 'express'
 import { createEmployeeRecordSchema, updateEmployeeRecordSchema } from '@agencyos/validation'
+import { HttpError } from '../../shared/lib/http-error'
 import { logger } from '../../shared/lib/logger'
 import { authenticate, type AuthRequest } from '../../shared/middleware/auth'
 import { clientGate } from '../../shared/middleware/client-gate'
@@ -33,6 +34,11 @@ const route =
         response.status(status).json({ error: { code: error.code, message: error.message } })
         return
       }
+      if (error instanceof HttpError) {
+        const { status, code, message: reason } = error
+        response.status(status).json({ error: { code, message: reason } })
+        return
+      }
       logger.error(error, message)
       response.status(500).json({ error: { code: 'INTERNAL', message } })
     }
@@ -60,7 +66,10 @@ employeesRouter.patch(
     if (!(await mayChangeEmail(req.user!, req.body.userId ?? userId, req.body.email))) {
       throw new EmployeeServiceError('FORBIDDEN', OWNER_ONLY_LOGIN_MESSAGE)
     }
-    return updateEmployeeRecord(userId, req.body, req.user!.userId)
+    return updateEmployeeRecord(userId, req.body, {
+      ...req.user!,
+      refreshToken: req.cookies?.refreshToken,
+    })
   }),
 )
 employeesRouter.delete(

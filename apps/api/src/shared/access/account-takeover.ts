@@ -1,3 +1,4 @@
+import { forbidden } from '../lib/http-error'
 import { prisma } from '../lib/prisma'
 import { accessStateOf } from './access-state'
 
@@ -13,6 +14,13 @@ interface Actor {
 
 export const OWNER_ONLY_LOGIN_MESSAGE =
   'Only an owner can change the sign-in details of this account'
+
+// Guards an account's sign-in email, password, role and status; other profile fields are not covered.
+export function assertCanChangeSignInDetails(actorRole: string, targetRole: string | undefined) {
+  if (targetRole === 'OWNER' && actorRole !== 'OWNER') {
+    throw forbidden("Only owners can change an owner's sign-in details")
+  }
+}
 
 export function mayTakeOver(actor: Actor, target: { accessRoleId?: string | null }): boolean {
   return !target.accessRoleId || actor.role === 'OWNER'

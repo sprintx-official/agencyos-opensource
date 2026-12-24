@@ -1,5 +1,8 @@
 import type { Prisma } from '@prisma/client'
 import { prisma } from '../../shared/lib/prisma'
+import { assertCanChangeSignInDetails } from '../../shared/access/account-takeover'
+import { endLiveSessions, retireSignInEmail } from '../auth/auth.sessions'
+import type { UserActor } from '../users/users.service'
 
 type EmploymentType = 'PERMANENT' | 'PROBATION' | 'INTERN'
 type EmploymentStatus = 'ACTIVE' | 'ON_LEAVE' | 'RESIGNED' | 'TERMINATED'
@@ -166,7 +169,7 @@ export async function updateEmployeeWithClient(
   client: typeof prisma,
   currentUserId: string,
   input: EmployeeUpdate,
-  actorUserId: string,
+  actor: UserActor,
 ) {
   const userFields = ['firstName', 'lastName', 'email', 'phone', 'designation'] as const
   const userData = Object.fromEntries(
@@ -189,7 +192,8 @@ export async function updateEmployeeWithClient(
   if (input.joiningDate !== undefined) {
     hrData.joiningDate = input.joiningDate ? date(input.joiningDate) : null
   }
-  return client.$transaction(
+  let retiredUserId: string | null = null
+  const result = await client.$transaction(
     async (tx: Prisma.TransactionClient) => {
       const employee = await tx.employeeHrProfile.findUnique({ where: { userId: currentUserId } })
       if (!employee) throw new EmployeeServiceError('NOT_FOUND', 'Employee record not found')
@@ -225,6 +229,24 @@ export async function updateEmployeeWithClient(
         }
         hrData.userId = destinationUserId
       }
+      if (input.email !== undefined) {
+        const target = await tx.user.findUnique({
+          where: { id: destinationUserId },
+          select: { email: true, role: true },
+        })
+        if (!target) throw new EmployeeServiceError('NOT_FOUND', 'Employee user not found')
+        if (target.email !== input.email) {
+          assertCanChangeSignInDetails(actor.role, target.role)
+          await retireSignInEmail(tx, {
+            userId: destinationUserId,
+            oldEmail: target.email,
+            newEmail: input.email,
+            isSelf: destinationUserId === actor.userId,
+            currentRefreshToken: actor.refreshToken,
+          })
+          retiredUserId = destinationUserId
+        }
+      }
       if (Object.keys(userData).length)
         await tx.user.update({ where: { id: destinationUserId }, data: userData })
       const updated = await tx.employeeHrProfile.update({
@@ -233,7 +255,7 @@ export async function updateEmployeeWithClient(
       })
       await tx.activityLog.create({
         data: {
-          userId: actorUserId,
+          userId: actor.userId,
           action: 'UPDATED',
           entityType: 'USER',
           entityId: updated.id,
@@ -246,10 +268,12 @@ export async function updateEmployeeWithClient(
     },
     { maxWait: 30_000, timeout: 30_000 },
   )
+  if (retiredUserId) await endLiveSessions(retiredUserId, retiredUserId === actor.userId)
+  return result
 }
 
-export const updateEmployeeRecord = (userId: string, input: EmployeeUpdate, actorUserId: string) =>
-  updateEmployeeWithClient(prisma, userId, input, actorUserId)
+export const updateEmployeeRecord = (userId: string, input: EmployeeUpdate, actor: UserActor) =>
+  updateEmployeeWithClient(prisma, userId, input, actor)
 
 export async function deleteEmployeeWithClient(
   client: typeof prisma,

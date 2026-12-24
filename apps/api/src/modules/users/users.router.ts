@@ -61,7 +61,8 @@ userRouter.put(
   clientGate({ allow: 'both' }),
   validate(updateUserSchema),
   async (req: AuthRequest, res: Response) => {
-    res.json({ data: await usersService.updateUser(req.user!, req.params.id as string, req.body) })
+    const actor = { ...req.user!, refreshToken: req.cookies?.refreshToken }
+    res.json({ data: await usersService.updateUser(actor, req.params.id as string, req.body) })
   },
 )
 

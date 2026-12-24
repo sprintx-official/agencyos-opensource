@@ -9,6 +9,7 @@ const prismaMock = vi.hoisted(() => ({
   user: { findUnique: vi.fn() },
   revokedRefreshToken: {
     findUnique: vi.fn(),
+    findFirst: vi.fn().mockResolvedValue(null),
     create: vi.fn(),
     deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
   },
@@ -88,6 +89,16 @@ describe('auth refresh and logout routes', () => {
       error: { code: 'REFRESH_TOKEN_REVOKED', message: 'Token revoked' },
     })
     expect(res.headers.get('set-cookie')).toBeNull()
+  })
+
+  it('rejects a refresh token from an ended session', async () => {
+    prismaMock.revokedRefreshToken.findFirst.mockResolvedValueOnce({ id: 'marker' })
+    const token = generateRefreshToken({ userId: 'user-1', role: 'OWNER' })
+
+    const res = await post('/refresh', `refreshToken=${token}`)
+
+    expect(res.status).toBe(401)
+    expect(prismaMock.revokedRefreshToken.create).not.toHaveBeenCalled()
   })
 
   it('rejects a concurrently consumed refresh token without rotating it', async () => {

@@ -13,6 +13,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 ### Changed
 
 - A shift can leave its grace period blank to follow the company rule. Existing shifts keep their value.
+- Only owners can change an owner's sign-in details.
+- Changing a sign-in email cancels that account's pending password and invite links and signs out its other sessions.
 
 ### Removed
 

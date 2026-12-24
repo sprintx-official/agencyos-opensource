@@ -7,6 +7,7 @@ import { BriefcaseBusiness, ContactRound, FileText, Link2, PhoneCall } from 'luc
 import { toast } from 'sonner'
 import { FormField } from './form-field'
 import { extractErrorMessage } from '@/shared/lib/api'
+import { useAuthStore } from '@/shared/lib/auth'
 import { UserSelect } from '@/shared/components/user-select'
 import { useEmployees, useUpdateEmployee } from '../api/employees'
 import type { EmployeeRecord, EmployeeUserOption } from '../types'
@@ -57,6 +58,12 @@ export function EmployeeEditForm({
     (candidate) => candidate.id === value.reportsToId,
   )
   const mutation = useUpdateEmployee(employee.userId)
+  const viewerRole = useAuthStore((state) => state.user?.role)
+  const linkedRole =
+    value.userId === employee.userId
+      ? employee.user.role
+      : users.find((user) => user.id === value.userId)?.role
+  const emailLocked = linkedRole === 'OWNER' && viewerRole !== 'OWNER'
   const nullable = (text: string) => (text.trim() ? text.trim() : null)
   const userOptions = users.map((user) => ({
     value: user.id,
@@ -150,7 +157,9 @@ export function EmployeeEditForm({
                 type="email"
                 value={value.email}
                 onChange={(event) => setValue({ ...value, email: event.target.value })}
-                className={inputClass}
+                readOnly={emailLocked}
+                title={emailLocked ? "Only owners can change an owner's email" : undefined}
+                className={`${inputClass} read-only:cursor-not-allowed read-only:text-muted`}
               />
             </FormField>
             <FormField label="Phone">

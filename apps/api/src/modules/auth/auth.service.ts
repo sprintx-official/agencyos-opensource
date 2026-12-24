@@ -9,6 +9,7 @@ import {
   generateRandomToken,
   hashToken,
 } from '../../shared/lib/tokens'
+import { isSessionEnded } from './auth.sessions'
 import { sendPasswordResetEmail } from '../../shared/lib/email'
 import { signAvatarUrl } from '../../shared/lib/avatar'
 import { logger } from '../../shared/lib/logger'
@@ -74,7 +75,10 @@ export async function refreshSession(token: string) {
 
   const tokenHash = sha256(token)
   const revoked = await prisma.revokedRefreshToken.findUnique({ where: { tokenHash } })
-  if (revoked) throw unauthorized('REFRESH_TOKEN_REVOKED', 'Token revoked')
+  const issuedAtMs = payload.issuedAtMs ?? (payload.iat ?? 0) * 1000
+  if (revoked || (await isSessionEnded(payload.userId, issuedAtMs, token))) {
+    throw unauthorized('REFRESH_TOKEN_REVOKED', 'Token revoked')
+  }
 
   prisma.revokedRefreshToken
     .deleteMany({ where: { expiresAt: { lt: new Date() } } })
