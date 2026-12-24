@@ -103,6 +103,7 @@ export function MeetingHeaderActions({
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
       {!meeting.actualEndTime && (
         <button
+          data-manage="meetings"
           type="button"
           onClick={() => runtimeMutation.mutate()}
           disabled={runtimeMutation.isPending}
@@ -114,6 +115,7 @@ export function MeetingHeaderActions({
       )}
       {canRecord && (
         <button
+          data-manage="meetings"
           type="button"
           onClick={() =>
             recorder.isRecording

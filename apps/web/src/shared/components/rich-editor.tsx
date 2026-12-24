@@ -1,3 +1,4 @@
+import { useCanManage } from '@/shared/lib/access'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useEditor, EditorContent } from '@tiptap/react'
 import type { Editor, Extensions } from '@tiptap/core'
@@ -63,13 +64,15 @@ export function RichEditor({
   content,
   onChange,
   placeholder = 'Start writing...',
-  editable = true,
+  editable: allowed = true,
   minHeight = '200px',
   collaboration,
   loading = false,
   extensions,
   renderEditor,
 }: RichEditorProps) {
+  const canManage = useCanManage('')
+  const editable = allowed && canManage
   const isInternalUpdate = useRef(false)
   const editorRef = useRef<ReturnType<typeof useEditor>>(null)
 

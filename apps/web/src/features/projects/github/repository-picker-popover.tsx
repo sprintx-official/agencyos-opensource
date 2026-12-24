@@ -40,6 +40,7 @@ export function RepositoryPickerPopover({
   return (
     <>
       <button
+        data-manage="projects"
         ref={anchorRef}
         type="button"
         onClick={() => setOpen((value) => !value)}

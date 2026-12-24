@@ -168,6 +168,7 @@ export function HuddleControls({
 
       {showRecordingButton && (
         <button
+          data-manage="conversations"
           onClick={() => void (isRecording ? stopRecording() : startRecording())}
           disabled={!mediaControlsEnabled || recordingPending}
           aria-label={isRecording ? 'Stop recording' : 'Start recording'}

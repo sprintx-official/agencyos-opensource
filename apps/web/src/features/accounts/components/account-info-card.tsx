@@ -113,6 +113,7 @@ export function AccountInfoCard({
 
           <div className="flex items-center gap-2 shrink-0">
             <button
+              data-manage="accounts"
               onClick={onEdit}
               className="p-2 border border-border rounded-lg text-muted hover:bg-warm hover:text-ink transition-colors"
               title="Edit account"
@@ -149,6 +150,7 @@ export function AccountInfoCard({
               </div>
             ) : (
               <button
+                data-manage="accounts"
                 onClick={onDeleteRequest}
                 className="p-2 border border-border rounded-lg text-muted hover:bg-tag-red hover:text-tag-red-text hover:border-tag-red transition-colors"
                 title="Delete account"

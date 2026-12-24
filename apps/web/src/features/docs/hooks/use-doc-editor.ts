@@ -1,3 +1,4 @@
+import { useCanManage } from '@/shared/lib/access'
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -17,6 +18,7 @@ interface UseDocEditorOptions {
 }
 
 export function useDocEditor({ initialDocId, entityFilter }: UseDocEditorOptions) {
+  const mayEditDocs = useCanManage('docs')
   const { user } = useAuthStore()
   const queryClient = useQueryClient()
 
@@ -71,7 +73,7 @@ export function useDocEditor({ initialDocId, entityFilter }: UseDocEditorOptions
   const updateDoc = useUpdateDoc()
   const deleteDoc = useDeleteDoc()
 
-  const canEdit = canEditDocument(selectedDocData, user)
+  const canEdit = canEditDocument(selectedDocData, user) && mayEditDocs
 
   canEditRef.current = canEdit
 

@@ -5,6 +5,8 @@ import { generateRandomToken } from '../../shared/lib/tokens'
 import { sendInviteEmail } from '../../shared/lib/email'
 import { logger } from '../../shared/lib/logger'
 import { HttpError, badRequest, forbidden, notFound } from '../../shared/lib/http-error'
+import { CUSTOM_ROLE_BASE } from '@agencyos/types'
+import { requireAccessRole } from '../access-roles/access-roles.service'
 import { getIO } from '../../shared/socket'
 import type { UserActor } from './users.service'
 
@@ -14,6 +16,13 @@ export async function inviteUser(actor: UserActor, body: InviteInput) {
   const { email, role } = body
 
   if (actor.role === 'HR' && role === 'OWNER') throw forbidden('HR cannot invite OWNER users')
+
+  let accessRole: { id: string; name: string } | null = null
+  if (body.role !== 'CLIENT' && body.accessRoleId) {
+    // A custom role can reach modules HR cannot, so only owners hand them out.
+    if (actor.role !== 'OWNER') throw forbidden('Only owners can invite with a custom role')
+    accessRole = await requireAccessRole(body.accessRoleId)
+  }
 
   if (body.role === 'CLIENT') {
     const account = await prisma.account.findUnique({ where: { id: body.accountId } })
@@ -43,7 +52,8 @@ export async function inviteUser(actor: UserActor, body: InviteInput) {
   const invite = await prisma.userInvite.create({
     data: {
       email,
-      role,
+      role: accessRole ? CUSTOM_ROLE_BASE : role,
+      accessRoleId: accessRole?.id,
       tokenHash: hash,
       expiresAt: new Date(Date.now() + 72 * 60 * 60 * 1000),
       invitedById: actor.userId,
@@ -53,7 +63,7 @@ export async function inviteUser(actor: UserActor, body: InviteInput) {
   })
 
   try {
-    await sendInviteEmail(email, raw, role)
+    await sendInviteEmail(email, raw, accessRole?.name ?? role)
   } catch (err) {
     logger.error({ err, email, inviteId: invite.id }, 'failed to send invite email')
     return `Invite created for ${email}, but email delivery failed.`

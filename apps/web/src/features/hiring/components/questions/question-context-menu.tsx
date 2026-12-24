@@ -48,6 +48,7 @@ export function QuestionContextMenu({
       style={{ left: adjusted?.left ?? position.x, top: adjusted?.top ?? position.y }}
     >
       <button
+        data-manage="hiring"
         className={item}
         onClick={() => {
           onEdit()
@@ -57,6 +58,7 @@ export function QuestionContextMenu({
         Edit question
       </button>
       <button
+        data-manage="hiring"
         className={item}
         onClick={() => {
           onToggleActive()
@@ -67,6 +69,7 @@ export function QuestionContextMenu({
       </button>
       <div className="border-t border-border my-1" />
       <button
+        data-manage="hiring"
         className={`${item} text-red-600 hover:bg-red-50`}
         onClick={() => {
           onDelete()

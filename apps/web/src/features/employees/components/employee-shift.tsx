@@ -94,6 +94,7 @@ export function EmployeeShift({ user }: { user: EmployeeRecord['user'] }) {
             )}
             {user.role !== 'CLIENT' && (
               <button
+                data-manage="employees"
                 type="button"
                 className="text-xs font-medium text-ink underline underline-offset-2"
                 onClick={() => setSelection(current)}

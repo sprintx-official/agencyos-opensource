@@ -285,6 +285,7 @@ export function OpportunityInbox({ onPromote, onOpportunityClick }: OpportunityI
             onClick={(e) => e.stopPropagation()}
           >
             <button
+              data-manage="opportunities"
               className={itemCls}
               onClick={() => {
                 onPromote(ctxMenu.opportunity.id)

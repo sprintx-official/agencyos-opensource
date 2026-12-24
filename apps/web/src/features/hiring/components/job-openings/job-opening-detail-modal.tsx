@@ -107,6 +107,7 @@ export function JobOpeningDetailModal({
                 {job && (
                   <>
                     <button
+                      data-manage="hiring"
                       type="button"
                       onClick={() => setEditOpen(true)}
                       className="inline-flex items-center gap-1.5 border border-border text-ink hover:bg-warm rounded-lg h-9 px-2.5 sm:px-3 text-sm cursor-pointer"
@@ -115,6 +116,7 @@ export function JobOpeningDetailModal({
                       <span className="hidden sm:inline">Edit</span>
                     </button>
                     <button
+                      data-manage="hiring"
                       type="button"
                       onClick={() => setConfirmDelete(true)}
                       className="inline-flex items-center gap-1.5 border border-red-200 text-red-600 hover:bg-red-50 rounded-lg h-9 px-2.5 sm:px-3 text-sm cursor-pointer"

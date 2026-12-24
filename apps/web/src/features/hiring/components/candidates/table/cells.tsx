@@ -64,6 +64,7 @@ export function LongTextCell({
   return (
     <>
       <button
+        data-manage-value="hiring"
         ref={triggerRef}
         type="button"
         title="Click to edit"
@@ -156,6 +157,7 @@ export function CandidateActionsCell({
       {canManage && (
         <>
           <button
+            data-manage="hiring"
             type="button"
             title="Edit candidate"
             onClick={action(onEdit)}
@@ -164,6 +166,7 @@ export function CandidateActionsCell({
             <Pencil size={14} />
           </button>
           <button
+            data-manage="hiring"
             type="button"
             title="Delete candidate"
             onClick={action(onDelete)}

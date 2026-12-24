@@ -1,3 +1,4 @@
+import { customRoleAllows } from '@/shared/lib/access'
 import { isTeamMember } from '@/shared/lib/role-access'
 import type {
   CallIncomingEvent,
@@ -50,6 +51,7 @@ interface HuddleEligibleMember {
 }
 
 export async function getVideoBackgroundPreference(): Promise<CallVideoBackgroundPreference | null> {
+  if (!customRoleAllows('/conversations')) return null
   const res = await api.get<{ preference: CallVideoBackgroundPreference | null }>(
     '/calls/preferences/video-background',
   )
@@ -68,6 +70,7 @@ export async function saveVideoBackgroundPreference(
 
 export async function getIncomingHuddles(): Promise<CallIncomingEvent[]> {
   if (!isTeamMember(useAuthStore.getState().user?.role)) return []
+  if (!customRoleAllows('/conversations')) return []
   const res = await api.get<{ huddles: CallIncomingEvent[] }>('/calls/incoming')
   return res.data.huddles
 }

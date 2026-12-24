@@ -135,7 +135,7 @@ function AllocationRow({
     (nextUsed === null || (nextUsed >= 0 && nextUsed <= 365))
 
   return (
-    <tr className="border-b border-border last:border-b-0">
+    <tr data-manage-value="leave" className="border-b border-border last:border-b-0">
       <td className="py-2 px-4 text-ink">
         {LEAVE_TYPE_LABELS[type]}
         {!allocated && <span className="ml-2 text-xs text-muted">Not set</span>}
@@ -169,6 +169,7 @@ function AllocationRow({
       <td className="py-2 px-4 text-right text-muted tabular-nums">{remaining}</td>
       <td className="py-2 px-4 text-right">
         <button
+          data-manage="leave"
           type="button"
           onClick={() => onSave(type, total, nextUsed === used ? undefined : nextUsed)}
           disabled={saving || !valid}

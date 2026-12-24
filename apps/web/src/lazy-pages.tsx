@@ -102,6 +102,9 @@ const PublicFile = lazy(() =>
 const OAuthConsent = lazy(() =>
   import('@/features/oauth-consent').then((m) => ({ default: m.OAuthConsent })),
 )
+const AccessRolesPage = lazy(() =>
+  import('@/features/access-roles').then((m) => ({ default: m.AccessRolesPage })),
+)
 const Trash = lazy(() => import('@/features/trash').then((m) => ({ default: m.Trash })))
 const Attendance = lazy(() =>
   import('@/features/attendance').then((m) => ({ default: m.TeamAttendancePage })),
@@ -175,6 +178,7 @@ export {
   PublicFile,
   OAuthConsent,
   Trash,
+  AccessRolesPage,
   Attendance,
   LeavesAdminPage,
   AssetsListPage,

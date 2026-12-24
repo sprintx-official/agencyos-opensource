@@ -48,7 +48,7 @@ export function AdminRequestsTable() {
     { value: '', label: 'All employees' },
     ...(employees ?? []).map((e) => ({
       value: e.userId,
-      label: `${e.user.firstName} ${e.user.lastName} — ${e.user.role}`,
+      label: [`${e.user.firstName} ${e.user.lastName}`, e.user.role].filter(Boolean).join(' — '),
     })),
   ]
   const approve = useApproveLeave()
@@ -236,6 +236,7 @@ export function AdminRequestsTable() {
                       {r.status === 'PENDING' && (
                         <>
                           <button
+                            data-manage="leave"
                             type="button"
                             onClick={() => {
                               if (r.type === null && r.kind !== 'SHORT') {
@@ -254,6 +255,7 @@ export function AdminRequestsTable() {
                                 : 'Approve'}
                           </button>
                           <button
+                            data-manage="leave"
                             type="button"
                             onClick={() => setRejectId(r.id)}
                             className="text-xs text-tag-red-text hover:underline cursor-pointer"
@@ -264,6 +266,7 @@ export function AdminRequestsTable() {
                       )}
                       {r.status === 'CANCELLED' && (
                         <button
+                          data-manage="leave"
                           type="button"
                           onClick={() => setDeleteTarget(r)}
                           disabled={del.isPending && del.variables === r.id}

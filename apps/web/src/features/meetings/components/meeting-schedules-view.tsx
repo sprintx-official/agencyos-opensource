@@ -250,6 +250,7 @@ export function MeetingSchedulesView({ users, teams }: Props) {
                       {canManage && (
                         <div className="flex items-center gap-1 shrink-0">
                           <button
+                            data-manage="meetings"
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation()
@@ -261,6 +262,7 @@ export function MeetingSchedulesView({ users, teams }: Props) {
                             <Edit3 className="w-3.5 h-3.5" />
                           </button>
                           <button
+                            data-manage="meetings"
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation()

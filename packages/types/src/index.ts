@@ -47,3 +47,5 @@ export * from './agent-review'
 export * from './bulk-agent-review'
 
 export * from './teams'
+
+export * from './access'

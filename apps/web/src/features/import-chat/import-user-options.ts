@@ -35,5 +35,5 @@ export function sortImportUsers(users: TeamMemberOption[]): TeamMemberOption[] {
 }
 
 export function importUserLabel(user: TeamMemberOption): string {
-  return `${user.firstName} ${user.lastName} · ${roleLabels[user.role]}${user.status === 'INACTIVE' ? ' · Inactive' : ''}`
+  return `${user.firstName} ${user.lastName}${user.role ? ` · ${roleLabels[user.role]}` : ''}${user.status === 'INACTIVE' ? ' · Inactive' : ''}`
 }

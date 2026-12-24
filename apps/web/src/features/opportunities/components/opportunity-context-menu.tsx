@@ -162,6 +162,7 @@ export function OpportunityContextMenu({
               />
               {opportunity.accountContactId && (
                 <button
+                  data-manage="opportunities"
                   className="w-full text-left px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 transition-colors"
                   onClick={() => linkContactMutation.mutate(null)}
                 >
@@ -188,6 +189,7 @@ export function OpportunityContextMenu({
         </div>
 
         <button
+          data-manage="opportunities"
           className={itemCls}
           onClick={() => createAccountMutation.mutate()}
           disabled={createAccountMutation.isPending}
@@ -226,6 +228,7 @@ export function OpportunityContextMenu({
         )}
 
         <button
+          data-manage="opportunities"
           className={`w-full text-left px-3 py-1.5 text-xs transition-colors ${
             deleteConfirm
               ? 'text-red-700 bg-red-50 hover:bg-red-100 font-medium'

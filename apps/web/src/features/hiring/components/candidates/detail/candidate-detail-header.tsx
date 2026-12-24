@@ -129,6 +129,7 @@ export function CandidateDetailHeader({
         </button>
         {isManager && (
           <button
+            data-manage="hiring"
             type="button"
             onClick={onAssign}
             className="inline-flex items-center gap-1.5 border border-border text-ink hover:bg-warm rounded-lg h-9 px-3 text-sm font-medium cursor-pointer"

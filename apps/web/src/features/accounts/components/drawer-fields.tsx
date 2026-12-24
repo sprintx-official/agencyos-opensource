@@ -112,6 +112,7 @@ export function DrawerFields({ account, bdUsers, onField, onAssign }: DrawerFiel
           />
         ) : (
           <button
+            data-manage-value="accounts"
             className="group flex items-center gap-1 text-right"
             onClick={() => {
               setEstValueInput(account.estimatedValue?.toString() ?? '')

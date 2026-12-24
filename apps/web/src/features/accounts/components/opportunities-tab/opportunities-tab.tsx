@@ -8,6 +8,8 @@ import {
   useSetOpportunityStatus,
   useUpdateOpportunity,
 } from '@/features/accounts/api'
+import { useCanSee } from '@/shared/lib/access'
+import { NamesOnlyList } from '../names-only-list'
 import { Money } from '@/shared/components/money'
 import { OpportunityFormDialog } from '@/features/opportunities/components/opportunity-form-dialog'
 import { OpportunityDetail } from '@/features/opportunities/components/opportunity-detail'
@@ -26,6 +28,20 @@ interface OpportunitiesTabProps {
 }
 
 export function OpportunitiesTab({ accountId }: OpportunitiesTabProps) {
+  const full = useCanSee()({ path: '/opportunities' })
+  return full ? (
+    <OpportunityRows accountId={accountId} />
+  ) : (
+    <OpportunityNames accountId={accountId} />
+  )
+}
+
+function OpportunityNames({ accountId }: OpportunitiesTabProps) {
+  const { data = [] } = useAccountOpportunities<OpportunityRow>(accountId)
+  return <NamesOnlyList names={data.map((row) => row.title)} empty="No opportunities yet" />
+}
+
+function OpportunityRows({ accountId }: OpportunitiesTabProps) {
   const queryClient = useQueryClient()
   const [showCreate, setShowCreate] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
@@ -149,6 +165,7 @@ export function OpportunitiesTab({ accountId }: OpportunitiesTabProps) {
         <div className="bg-white border border-border rounded-xl p-12 text-center">
           <p className="text-muted text-sm mb-4">No opportunities yet</p>
           <button
+            data-manage="accounts"
             onClick={() => setShowCreate(true)}
             className="bg-accent text-surface rounded-lg px-4 py-2 text-sm font-medium hover:bg-accent/90 transition-colors"
           >
@@ -174,6 +191,7 @@ export function OpportunitiesTab({ accountId }: OpportunitiesTabProps) {
           <Money amount={totalBudget} className="font-medium text-ink" />
         </div>
         <button
+          data-manage="accounts"
           onClick={() => setShowCreate(true)}
           className="flex items-center gap-1.5 bg-accent text-surface text-sm font-medium px-4 py-1.5 rounded-lg hover:bg-accent/90 transition-colors"
         >

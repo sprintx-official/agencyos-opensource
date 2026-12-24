@@ -11,6 +11,7 @@ export function MeetingAddMenu({
 
   return (
     <button
+      data-manage="meetings"
       type="button"
       onClick={onAddMeeting}
       className="flex items-center gap-2 rounded-lg bg-ink px-4 py-1.5 text-sm font-medium text-surface transition-colors hover:bg-accent"

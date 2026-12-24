@@ -48,6 +48,7 @@ export function KanbanCardHeader({
         >
           {canEdit && task.status !== 'DONE' && (
             <button
+              data-manage="tasks"
               type="button"
               title="Mark complete"
               aria-label="Mark complete"
@@ -59,6 +60,7 @@ export function KanbanCardHeader({
           )}
           {canEdit && (
             <button
+              data-manage="tasks"
               type="button"
               title="Rename"
               aria-label="Rename"
@@ -99,6 +101,7 @@ export function KanbanCardHeader({
       )}
       {renaming ? (
         <input
+          data-manage-value="tasks"
           aria-label="Rename task"
           autoFocus
           value={title}

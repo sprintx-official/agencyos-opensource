@@ -155,6 +155,7 @@ export function InlineTextCell({
         </button>
       ) : (
         <button
+          data-manage-value=""
           type="button"
           onClick={() => {
             closing.current = false

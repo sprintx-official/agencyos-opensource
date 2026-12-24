@@ -152,6 +152,7 @@ export function InterviewTable({
                       <div className="flex items-center justify-end gap-1">
                         {onGenerate && active && (
                           <button
+                            data-manage="hiring"
                             type="button"
                             title="Generate questions"
                             aria-label="Generate questions"
@@ -166,6 +167,7 @@ export function InterviewTable({
                         )}
                         {onRecordResponses && active && (
                           <button
+                            data-manage="hiring"
                             type="button"
                             title="Record responses"
                             aria-label="Record responses"
@@ -193,6 +195,7 @@ export function InterviewTable({
                           </button>
                         )}
                         <button
+                          data-manage="hiring"
                           type="button"
                           title={isManager ? 'Edit interview' : 'Submit feedback'}
                           aria-label={isManager ? 'Edit interview' : 'Submit feedback'}
@@ -207,6 +210,7 @@ export function InterviewTable({
                         </button>
                         {isManager && active && (
                           <button
+                            data-manage="hiring"
                             type="button"
                             title="Reschedule"
                             aria-label="Reschedule interview"

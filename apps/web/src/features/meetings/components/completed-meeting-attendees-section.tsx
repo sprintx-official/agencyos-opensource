@@ -101,6 +101,7 @@ export function CompletedMeetingAttendeesSection({
         <p className="text-[11px] font-medium uppercase tracking-wider text-muted">Attendees</p>
         {canManage && (
           <button
+            data-manage="meetings"
             type="button"
             onClick={() => setEditing(true)}
             aria-label="Edit attendees"

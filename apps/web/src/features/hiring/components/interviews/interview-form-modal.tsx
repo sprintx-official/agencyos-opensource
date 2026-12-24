@@ -62,7 +62,7 @@ export function InterviewFormModal({ mode, interview, presetCandidateId, onClose
     if (!assignments) return []
     return assignments[STAGE_TO_KEY[type]].map((u) => ({
       value: u.id,
-      label: `${u.name} (${u.role})`,
+      label: u.role ? `${u.name} (${u.role})` : u.name,
     }))
   }, [assignments, type])
   const noInterviewers = !!candidateId && interviewerOptions.length === 0

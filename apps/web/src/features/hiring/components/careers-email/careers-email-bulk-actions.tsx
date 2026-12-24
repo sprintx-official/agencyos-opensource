@@ -33,6 +33,7 @@ export function CareersEmailBulkActions({
             Clear
           </button>
           <button
+            data-manage="hiring"
             type="button"
             onClick={() => setConfirmOpen(true)}
             disabled={pending}

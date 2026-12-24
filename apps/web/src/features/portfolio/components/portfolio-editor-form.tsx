@@ -122,7 +122,7 @@ export function PortfolioEditorForm({
     : projects
 
   return (
-    <form className="space-y-6" id="portfolio-form" onSubmit={submit}>
+    <form className="space-y-6" id="portfolio-form" data-manage-value="portfolio" onSubmit={submit}>
       <section className="space-y-4 rounded-xl border border-[#e5e5e1] bg-white p-5">
         <div>
           <h2 className="font-semibold">Canonical portfolio story</h2>

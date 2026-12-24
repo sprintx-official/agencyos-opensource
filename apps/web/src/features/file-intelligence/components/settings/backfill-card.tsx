@@ -92,6 +92,7 @@ export function BackfillCard() {
       </div>
       <div className="mt-4">
         <button
+          data-manage="files"
           onClick={onClick}
           disabled={run.isPending || !formValid}
           className={

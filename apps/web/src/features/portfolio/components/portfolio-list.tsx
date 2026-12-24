@@ -1,3 +1,4 @@
+import { useCanManage } from '@/shared/lib/access'
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { DragDropContext, Draggable, Droppable, type DropResult } from '@hello-pangea/dnd'
@@ -51,6 +52,7 @@ export function PortfolioList({
   onToggleFeatured = () => undefined,
   onMarkCurrent = () => undefined,
 }: PortfolioListProps) {
+  const canManage = useCanManage('portfolio')
   const [menu, setMenu] = useState<PortfolioListMenuState | null>(null)
   const closeMenu = useCallback(() => setMenu(null), [])
 
@@ -86,7 +88,7 @@ export function PortfolioList({
                 <Draggable
                   draggableId={entry.id}
                   index={index}
-                  isDragDisabled={!canReorder}
+                  isDragDisabled={!canReorder || !canManage}
                   key={entry.id}
                 >
                   {(draggable, snapshot) => (
@@ -142,6 +144,7 @@ export function PortfolioList({
                         {dateFormat.format(new Date(entry.updatedAt))}
                       </span>
                       <button
+                        data-manage="portfolio"
                         aria-label={entry.featured ? 'Remove from featured' : 'Feature on website'}
                         aria-pressed={entry.featured}
                         className="relative z-10 flex justify-center"

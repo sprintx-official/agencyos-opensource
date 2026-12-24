@@ -45,6 +45,7 @@ export function MessageHoverToolbar({
       ))}
       <span className="mx-0.5 h-4 w-px self-center bg-border" aria-hidden />
       <button
+        data-manage="conversations"
         type="button"
         onClick={(e) => onToggleEmojiPicker(e.currentTarget)}
         className="p-1.5 text-muted hover:text-ink hover:bg-surface transition-colors"
@@ -96,6 +97,7 @@ export function MessageHoverToolbar({
       )}
       {onPin && (
         <button
+          data-manage="conversations"
           type="button"
           onClick={() => onPin(messageId, !isPinned)}
           className="p-1.5 text-muted hover:text-ink hover:bg-surface transition-colors"
@@ -118,6 +120,7 @@ export function MessageHoverToolbar({
       )}
       {isOwn && (
         <button
+          data-manage="conversations"
           type="button"
           onClick={onEdit}
           className="p-1.5 text-muted hover:text-ink hover:bg-surface transition-colors"
@@ -135,6 +138,7 @@ export function MessageHoverToolbar({
       )}
       {canDelete && (
         <button
+          data-manage="conversations"
           type="button"
           onClick={() => onDelete(messageId)}
           className="p-1.5 text-muted hover:text-red-600 hover:bg-red-50 rounded-r-lg transition-colors"

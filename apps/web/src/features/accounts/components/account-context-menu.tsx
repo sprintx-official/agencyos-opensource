@@ -137,7 +137,7 @@ export function AccountContextMenu({
           onMouseEnter={() => setHovered('touch')}
           onMouseLeave={() => setHovered(null)}
         >
-          <button className={itemCls}>
+          <button data-manage="accounts" className={itemCls}>
             Log touch
             <span className="float-right text-muted">&#9656;</span>
           </button>
@@ -145,6 +145,7 @@ export function AccountContextMenu({
             <div className="absolute left-full top-0 ml-1 bg-white border border-border rounded-lg shadow-lg py-1 min-w-[160px]">
               {TOUCH_KINDS.map((t) => (
                 <button
+                  data-manage="accounts"
                   key={t.kind}
                   className={itemCls}
                   onClick={() => {
@@ -164,7 +165,7 @@ export function AccountContextMenu({
           onMouseEnter={() => setHovered('nextstep')}
           onMouseLeave={() => setHovered(null)}
         >
-          <button className={itemCls}>
+          <button data-manage="accounts" className={itemCls}>
             Set next step
             <span className="float-right text-muted">&#9656;</span>
           </button>
@@ -239,7 +240,7 @@ export function AccountContextMenu({
             onMouseEnter={() => setHovered('assign')}
             onMouseLeave={() => setHovered(null)}
           >
-            <button className={itemCls}>
+            <button data-manage="accounts" className={itemCls}>
               Assign to
               <span className="float-right text-muted">&#9656;</span>
             </button>
@@ -247,6 +248,7 @@ export function AccountContextMenu({
               <div className="absolute left-full top-0 ml-1 bg-white border border-border rounded-lg shadow-lg py-1 min-w-[160px]">
                 {bdUsers.map((user) => (
                   <button
+                    data-manage="accounts"
                     key={user.id}
                     className={itemCls}
                     onClick={() => {
@@ -305,6 +307,7 @@ export function AccountContextMenu({
           <>
             <div className="my-1 border-t border-border" />
             <button
+              data-manage="accounts"
               className={itemCls}
               onClick={() => {
                 excludeMutation.mutate({ excludedFromStats: !account.excludedFromStats })
@@ -319,6 +322,7 @@ export function AccountContextMenu({
         <div className="my-1 border-t border-border" />
 
         <button
+          data-manage="accounts"
           className={`w-full text-left px-3 py-1.5 text-xs transition-colors ${
             deleteConfirm
               ? 'text-red-700 bg-red-50 hover:bg-red-100 font-medium'

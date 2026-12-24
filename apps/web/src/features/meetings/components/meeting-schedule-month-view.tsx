@@ -141,6 +141,7 @@ export function MeetingScheduleMonthView({
                   <div className="flex items-center gap-1">
                     {canManageGlobalExceptions && !globalException && (
                       <button
+                        data-manage="meetings"
                         type="button"
                         onClick={() => onCreateGlobalException(day.date)}
                         className="p-1 rounded text-muted hover:text-ink hover:bg-warm transition-colors"
@@ -151,6 +152,7 @@ export function MeetingScheduleMonthView({
                     )}
                     {globalException && canManageGlobalExceptions && (
                       <button
+                        data-manage="meetings"
                         type="button"
                         onClick={() => onDeleteGlobalException(globalException)}
                         className="p-1 rounded text-tag-red-text hover:text-red-700 hover:bg-tag-red transition-colors"
@@ -172,6 +174,7 @@ export function MeetingScheduleMonthView({
                   <div>
                     {selectedScheduleException ? (
                       <button
+                        data-manage="meetings"
                         type="button"
                         onClick={() =>
                           onDeleteScheduleException(selectedScheduleException, selectedSchedule)
@@ -184,6 +187,7 @@ export function MeetingScheduleMonthView({
                       </button>
                     ) : scheduleMatchesDay(selectedSchedule, day) ? (
                       <button
+                        data-manage="meetings"
                         type="button"
                         onClick={() => onCreateScheduleException(day.date, selectedSchedule)}
                         className="w-full flex items-center gap-1 rounded-md border border-dashed border-border px-2 py-1 text-[11px] text-muted hover:text-ink hover:bg-warm transition-colors"

@@ -162,6 +162,7 @@ export function EditableInfoRow({
           )
         ) : editable ? (
           <button
+            data-manage-value="hiring"
             type="button"
             aria-label={`Edit ${label}`}
             onClick={beginEditing}

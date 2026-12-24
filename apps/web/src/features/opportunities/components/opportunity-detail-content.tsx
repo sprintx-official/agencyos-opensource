@@ -44,6 +44,7 @@ export function OpportunityDetailContent({
           />
         ) : (
           <button
+            data-manage-value="opportunities"
             type="button"
             onClick={() => setEditingDescription(true)}
             className="block min-h-12 w-full rounded-lg px-3 py-2 text-left text-sm leading-relaxed text-ink/80 transition-colors hover:bg-warm/50 whitespace-pre-wrap"
@@ -85,7 +86,11 @@ export function OpportunityDetailContent({
         </section>
       )}
 
-      <section data-detail-section="BD notes" className="scroll-mt-5">
+      <section
+        data-detail-section="BD notes"
+        data-manage-value="opportunities"
+        className="scroll-mt-5"
+      >
         <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
           BD Notes &amp; Corrections
         </h2>

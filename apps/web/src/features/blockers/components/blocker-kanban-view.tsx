@@ -1,3 +1,4 @@
+import { useCanManage } from '@/shared/lib/access'
 import { useMemo } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { DragDropContext, Droppable, Draggable, type DropResult } from '@hello-pangea/dnd'
@@ -92,6 +93,7 @@ export function BlockerKanbanView({
   filterProject = '',
   filterStatus = '',
 }: BlockerKanbanViewProps) {
+  const canManage = useCanManage('blockers')
   const handleContextMenu = onContextMenu ?? (() => {})
   const queryClient = useQueryClient()
   const queryKey = ['blockers', filterAssignee, filterTeam, filterProject, filterStatus]
@@ -173,7 +175,12 @@ export function BlockerKanbanView({
                             ? 'border-l-4 border-l-tag-amber-text'
                             : ''
                       return (
-                        <Draggable key={blocker.id} draggableId={blocker.id} index={index}>
+                        <Draggable
+                          key={blocker.id}
+                          draggableId={blocker.id}
+                          index={index}
+                          isDragDisabled={!canManage}
+                        >
                           {(provided, snapshot) => (
                             <div
                               ref={provided.innerRef}

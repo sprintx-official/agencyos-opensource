@@ -48,6 +48,7 @@ export function PreviewModal({ file, onClose, onDownload }: PreviewModalProps) {
             {canShare && (
               <>
                 <button
+                  data-manage="files"
                   onClick={() => setShareOpen((o) => !o)}
                   aria-label="Share"
                   title="Share"

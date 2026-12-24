@@ -52,6 +52,7 @@ export function CandidateInterviewsTab({ candidateId, isManager }: Props) {
         </h2>
         {isManager && (
           <button
+            data-manage="hiring"
             type="button"
             onClick={() => setForm({ mode: 'create', interview: null })}
             className="inline-flex items-center gap-1.5 bg-accent text-white hover:bg-accent/90 rounded-lg h-9 px-3 text-sm font-medium cursor-pointer shrink-0"
@@ -71,6 +72,7 @@ export function CandidateInterviewsTab({ candidateId, isManager }: Props) {
           <p className="text-sm">No interviews scheduled</p>
           {isManager && (
             <button
+              data-manage="hiring"
               type="button"
               onClick={() => setForm({ mode: 'create', interview: null })}
               className="mt-4 inline-flex items-center border border-border text-ink hover:bg-warm rounded-lg h-9 px-4 text-sm font-medium cursor-pointer"

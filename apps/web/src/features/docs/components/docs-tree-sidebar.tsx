@@ -170,6 +170,7 @@ export function DocsTreeSidebar({
 
           {rootId && (
             <button
+              data-manage="docs"
               onClick={() => onAddSubPageUnder(rootId)}
               disabled={isCreatePending}
               className="w-full flex items-center gap-1.5 text-sm text-muted hover:text-ink hover:bg-surface py-1 px-2 rounded-md transition-colors disabled:opacity-50 mt-1"
@@ -194,6 +195,7 @@ export function DocsTreeSidebar({
           }}
         >
           <button
+            data-manage="docs"
             onClick={() => {
               onAddSubPageUnder(ctxDoc.id)
               closeMenu()
@@ -207,6 +209,7 @@ export function DocsTreeSidebar({
             Add sub-page
           </button>
           <button
+            data-manage="docs"
             onClick={() => {
               onPinDoc(ctxDoc.id, !ctxDoc.isPinned)
               closeMenu()
@@ -228,6 +231,7 @@ export function DocsTreeSidebar({
           </button>
           {onShareDoc && (
             <button
+              data-manage="docs"
               onClick={() => {
                 onShareDoc(ctxDoc.id)
                 closeMenu()
@@ -284,6 +288,7 @@ export function DocsTreeSidebar({
             </div>
           ) : (
             <button
+              data-manage="docs"
               onClick={() => setDeleteConfirmId(ctxDoc.id)}
               className="w-full text-left px-3 py-1.5 text-sm hover:bg-surface transition-colors text-red-600 flex items-center gap-2 border-t border-border"
             >

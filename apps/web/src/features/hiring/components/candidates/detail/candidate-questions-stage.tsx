@@ -48,7 +48,12 @@ export function CandidateQuestionsStage({ interview }: Props) {
             <ReportIcon size={14} /> View Report
           </button>
         )}
-        <button type="button" onClick={() => setGenerateOpen(true)} className={OUTLINE_BTN}>
+        <button
+          data-manage="hiring"
+          type="button"
+          onClick={() => setGenerateOpen(true)}
+          className={OUTLINE_BTN}
+        >
           <GenerateIcon size={14} /> {hasExisting ? 'Regenerate' : 'Generate Questions'}
         </button>
       </div>

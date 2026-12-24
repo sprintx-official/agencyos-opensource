@@ -1,3 +1,4 @@
+import { useCanManage } from '@/shared/lib/access'
 import { useMemo } from 'react'
 import { DragDropContext, Droppable, Draggable, type DropResult } from '@hello-pangea/dnd'
 import { Pencil, Trash2 } from 'lucide-react'
@@ -103,6 +104,7 @@ function CandidateCard({
         {!readOnly && (
           <div className="flex items-center gap-1">
             <button
+              data-manage="hiring"
               type="button"
               title="Edit candidate"
               onClick={(e) => {
@@ -114,6 +116,7 @@ function CandidateCard({
               <Pencil size={14} />
             </button>
             <button
+              data-manage="hiring"
               type="button"
               title="Delete candidate"
               onClick={(e) => {
@@ -139,6 +142,7 @@ export function CandidateKanban({
   onContextMenu,
   readOnly = false,
 }: CandidateKanbanProps) {
+  const canManage = useCanManage('hiring')
   const updateStatus = useUpdateCandidateStatus()
 
   const byStatus = useMemo(() => {
@@ -196,7 +200,7 @@ export function CandidateKanban({
                           key={candidate.id}
                           draggableId={candidate.id}
                           index={index}
-                          isDragDisabled={readOnly}
+                          isDragDisabled={readOnly || !canManage}
                         >
                           {(dragProvided, dragSnapshot) => (
                             <div

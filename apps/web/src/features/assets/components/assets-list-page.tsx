@@ -116,6 +116,7 @@ export function AssetsListPage() {
           </p>
         </div>
         <button
+          data-manage="assets"
           type="button"
           onClick={() => setFormOpen(true)}
           className="bg-accent text-white hover:bg-accent/90 rounded-lg px-4 py-2 text-sm font-medium cursor-pointer shrink-0 self-start sm:self-auto"

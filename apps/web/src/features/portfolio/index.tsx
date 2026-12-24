@@ -135,6 +135,7 @@ function PortfolioEditor({ id }: { id: string }) {
           <div className="flex gap-2">
             {entry.status !== 'PUBLISHED' && (
               <button
+                data-manage="portfolio"
                 className="rounded-lg border bg-white px-3 py-2 text-sm"
                 onClick={() => actions.publish.mutate(id)}
               >
@@ -143,6 +144,7 @@ function PortfolioEditor({ id }: { id: string }) {
             )}
             {entry.status !== 'ARCHIVED' && (
               <button
+                data-manage="portfolio"
                 className="rounded-lg border bg-white px-3 py-2 text-sm text-red-600"
                 onClick={() => actions.archive.mutate(id)}
               >
@@ -198,6 +200,7 @@ function PortfolioEditor({ id }: { id: string }) {
 
           <div className="flex justify-end">
             <button
+              data-manage="portfolio"
               className="rounded-lg bg-[#252521] px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50"
               disabled={saving}
               form="portfolio-form"

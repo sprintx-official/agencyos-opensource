@@ -177,10 +177,11 @@ importRouter.get(
       userId: req.user!.userId,
       page: q.page,
       limit: q.limit,
-      scope: q.scope,
+      scope: convService.readsImportedOnly(req.user!.userId) ? 'imported' : q.scope,
       filter: q.filter,
       accountId: q.accountId,
-      includeProjectChats: q.includeProjectChats === '1',
+      includeProjectChats:
+        q.includeProjectChats === '1' && !convService.readsImportedOnly(req.user!.userId),
       projectId: q.projectId,
       platform: q.platform,
       search: q.search,

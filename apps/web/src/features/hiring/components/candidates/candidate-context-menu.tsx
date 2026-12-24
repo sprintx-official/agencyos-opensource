@@ -91,6 +91,7 @@ export function CandidateContextMenu({
       {canManage && (
         <>
           <button
+            data-manage="hiring"
             onClick={() => {
               onEdit(candidate)
               onClose()
@@ -105,6 +106,7 @@ export function CandidateContextMenu({
           </button>
 
           <button
+            data-manage="hiring"
             onClick={() => {
               onAssign(candidate)
               onClose()
@@ -145,6 +147,7 @@ export function CandidateContextMenu({
           <div className="border-t border-border my-1" />
           {!confirmDelete ? (
             <button
+              data-manage="hiring"
               onClick={() => setConfirmDelete(true)}
               className="w-full text-left px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 flex items-center gap-2"
             >
@@ -159,6 +162,7 @@ export function CandidateContextMenu({
               <p className="text-[10px] text-red-600 font-medium">Confirm delete?</p>
               <div className="flex gap-1.5">
                 <button
+                  data-manage="hiring"
                   onClick={handleDelete}
                   disabled={deleteCandidate.isPending}
                   className="flex-1 bg-red-500 text-white rounded px-2 py-1 text-[11px] font-medium hover:bg-red-600 disabled:opacity-50"

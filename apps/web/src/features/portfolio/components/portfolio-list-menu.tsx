@@ -78,6 +78,7 @@ export function PortfolioListMenu({
           Open
         </button>
         <button
+          data-manage="portfolio"
           className={itemCls}
           onClick={() => run(() => onToggleFeatured(entry))}
           role="menuitem"
@@ -86,6 +87,7 @@ export function PortfolioListMenu({
         </button>
         {entry.caseStudyOutdated && (
           <button
+            data-manage="portfolio"
             className={itemCls}
             onClick={() => run(() => onMarkCurrent(entry))}
             role="menuitem"

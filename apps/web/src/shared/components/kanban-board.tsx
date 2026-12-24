@@ -1,3 +1,4 @@
+import { useCanManage } from '@/shared/lib/access'
 import type { CSSProperties, MouseEvent, ReactNode } from 'react'
 import {
   DragDropContext,
@@ -55,6 +56,7 @@ export function KanbanBoard<T, TId extends string = string>({
   onCardClick,
   onCardContextMenu,
 }: KanbanBoardProps<T, TId>) {
+  const canManage = useCanManage('')
   return (
     <DragDropContext onDragEnd={onDragEnd}>
       <div className={containerClassName}>
@@ -76,7 +78,7 @@ export function KanbanBoard<T, TId extends string = string>({
                             key={id}
                             draggableId={id}
                             index={index}
-                            isDragDisabled={isDragDisabled?.(item)}
+                            isDragDisabled={!canManage || isDragDisabled?.(item)}
                           >
                             {(dragProvided, dragSnapshot) => (
                               <div

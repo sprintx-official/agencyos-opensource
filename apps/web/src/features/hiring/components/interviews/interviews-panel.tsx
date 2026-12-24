@@ -59,6 +59,7 @@ export function InterviewsPanel() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         {isManager ? (
           <button
+            data-manage="hiring"
             type="button"
             onClick={() => setForm({ mode: 'create', interview: null })}
             className="inline-flex items-center bg-accent text-white hover:bg-accent/90 rounded-lg h-9 px-4 text-sm font-medium cursor-pointer shrink-0"

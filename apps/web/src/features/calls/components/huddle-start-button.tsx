@@ -37,6 +37,7 @@ export function HuddleStartButton({ conversationId }: Props) {
 
   return (
     <button
+      data-manage="conversations"
       onClick={handleClick}
       className="p-1.5 rounded-md text-muted hover:text-ink hover:bg-warm transition-colors"
       title="Start a huddle"

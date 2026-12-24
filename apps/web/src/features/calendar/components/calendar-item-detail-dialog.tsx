@@ -108,6 +108,7 @@ export function CalendarItemDetailDialog({
         <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border bg-surface/50 px-5 py-4 sm:px-6">
           {onDelete && (
             <button
+              data-manage="calendar"
               type="button"
               onClick={onDelete}
               className="mr-auto rounded-lg px-3 py-2 text-sm text-red-600 transition-colors hover:bg-red-50"

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { isBdEquivalent, type UserRole } from '@agencyos/types'
 import { useAuthStore } from '@/shared/lib/auth'
+import { useCanManage } from '@/shared/lib/access'
 import { logoutSession } from '@/shared/lib/api'
 import { unsubscribeFromPush } from '@/shared/lib/push-subscription'
 import { NotificationBell } from './notification-bell'
@@ -24,6 +25,8 @@ export function Sidebar({
   onNavigate?: () => void
 }) {
   const user = useAuthStore((s) => s.user)
+  // Without a custom role this is always true.
+  const mayCheckIn = useCanManage('attendance')
   const logout = useAuthStore((s) => s.logout)
   const handleLogout = async () => {
     try {
@@ -82,7 +85,9 @@ export function Sidebar({
 
       <SidebarNav userRole={user?.role} collapsed={collapsed ?? false} onNavigate={onNavigate} />
 
-      {user && user.role !== 'OWNER' && <SidebarDuty collapsed={collapsed ?? false} />}
+      {user && user.role !== 'OWNER' && mayCheckIn && (
+        <SidebarDuty collapsed={collapsed ?? false} />
+      )}
 
       {/* User footer */}
       <div
@@ -111,6 +116,7 @@ function UserMenu({
     lastName: string
     avatarUrl?: string | null
     role: UserRole
+    accessRole?: { name: string } | null
   }
   collapsed: boolean
   onLogout: () => void | Promise<void>
@@ -167,7 +173,9 @@ function UserMenu({
         {!collapsed && (
           <div className="min-w-0 flex-1 text-left">
             <p className="text-sm font-medium text-ink truncate leading-tight">{fullName}</p>
-            <p className="text-xs text-muted leading-tight">{roleLabel[user.role] || user.role}</p>
+            <p className="text-xs text-muted leading-tight">
+              {user.accessRole?.name ?? roleLabel[user.role] ?? user.role}
+            </p>
           </div>
         )}
       </button>
@@ -197,7 +205,7 @@ function UserMenu({
             </svg>
             Settings
           </button>
-          {(user.role === 'OWNER' || isBdEquivalent(user.role)) && (
+          {!user.accessRole && (user.role === 'OWNER' || isBdEquivalent(user.role)) && (
             <button
               role="menuitem"
               onClick={() => {
@@ -235,7 +243,7 @@ function UserMenu({
               )}
             </button>
           )}
-          {(user.role === 'OWNER' || user.role === 'HR') && (
+          {!user.accessRole && (user.role === 'OWNER' || user.role === 'HR') && (
             <button
               role="menuitem"
               onClick={() => {
@@ -256,7 +264,7 @@ function UserMenu({
               Workspace
             </button>
           )}
-          {user.role === 'OWNER' && (
+          {!user.accessRole && user.role === 'OWNER' && (
             <button
               role="menuitem"
               onClick={() => {

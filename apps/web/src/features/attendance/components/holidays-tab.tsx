@@ -32,6 +32,7 @@ export function HolidaysTab() {
             className="min-w-0!"
           />
           <button
+            data-manage="teamAttendance"
             type="button"
             onClick={() => {
               setDraft('new')
@@ -180,6 +181,7 @@ export function HolidaysTab() {
       >
         <div role="menu" className="w-40 rounded-lg border border-border bg-white p-1 shadow-lg">
           <button
+            data-manage="teamAttendance"
             type="button"
             role="menuitem"
             className="block w-full cursor-pointer rounded px-3 py-2 text-left text-xs text-ink hover:bg-warm"
@@ -192,6 +194,7 @@ export function HolidaysTab() {
             Edit holiday
           </button>
           <button
+            data-manage="teamAttendance"
             type="button"
             role="menuitem"
             className="block w-full cursor-pointer rounded px-3 py-2 text-left text-xs text-red-700 hover:bg-red-50"

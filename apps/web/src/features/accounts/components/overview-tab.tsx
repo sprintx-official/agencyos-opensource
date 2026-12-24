@@ -88,7 +88,12 @@ function ContactRow({
         </div>
       ) : (
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all shrink-0">
-          <button onClick={onEdit} className="text-muted hover:text-ink p-1 rounded" title="Edit">
+          <button
+            data-manage="accounts"
+            onClick={onEdit}
+            className="text-muted hover:text-ink p-1 rounded"
+            title="Edit"
+          >
             <svg
               width="14"
               height="14"
@@ -104,6 +109,7 @@ function ContactRow({
             </svg>
           </button>
           <button
+            data-manage="accounts"
             onClick={() => setConfirmDelete(true)}
             className="text-muted hover:text-tag-red-text p-1 rounded"
             title="Delete"
@@ -192,6 +198,7 @@ export function OverviewTab({
               Contacts
             </h3>
             <button
+              data-manage="accounts"
               onClick={onAddContact}
               className="text-xs text-muted hover:text-ink transition-colors flex items-center gap-1"
             >
@@ -254,11 +261,13 @@ export function OverviewTab({
                     className="px-5 py-3 flex items-center justify-between hover:bg-warm transition-colors no-underline text-ink"
                   >
                     <span className="text-sm font-medium">{p.name}</span>
-                    <span
-                      className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${pStatus.bg} ${pStatus.text}`}
-                    >
-                      {pStatus.label}
-                    </span>
+                    {p.status && (
+                      <span
+                        className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${pStatus.bg} ${pStatus.text}`}
+                      >
+                        {pStatus.label}
+                      </span>
+                    )}
                   </Link>
                 )
               })}

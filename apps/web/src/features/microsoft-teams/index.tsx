@@ -74,6 +74,7 @@ export function TeamsPanel({
   const linkAction =
     connection.data?.connected && connection.data.configured ? (
       <button
+        data-manage="conversations"
         onClick={() => setPickerOpen(!pickerOpen)}
         className="rounded-lg border border-border px-3 py-2 text-sm"
       >
@@ -117,6 +118,7 @@ export function TeamsPanel({
           </p>
           <div className="mt-2 flex gap-4">
             <button
+              data-manage="conversations"
               disabled={action.isPending}
               onClick={() => action.mutate({ id: removeId, action: 'remove' })}
               className="text-red-600"

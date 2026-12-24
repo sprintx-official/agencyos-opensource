@@ -116,6 +116,7 @@ function NotificationRow({
         {notification.type === 'DOC_ACCESS_REQUEST' && (
           <div className="mt-2 flex gap-2">
             <button
+              data-manage=""
               type="button"
               onClick={(event) => {
                 event.stopPropagation()

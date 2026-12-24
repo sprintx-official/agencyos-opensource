@@ -146,6 +146,7 @@ export function InterviewCard({ interview, isManager, onEdit, onReschedule, onCa
         <div className="flex items-center gap-1 mt-3 pt-3 border-t border-border">
           {canEdit && (
             <button
+              data-manage="hiring"
               type="button"
               onClick={() => onEdit(interview)}
               title={isManager ? 'Edit interview' : 'Feedback & rating'}
@@ -156,6 +157,7 @@ export function InterviewCard({ interview, isManager, onEdit, onReschedule, onCa
           )}
           {canReschedule && (
             <button
+              data-manage="hiring"
               type="button"
               onClick={() => onReschedule(interview)}
               title="Reschedule interview"
@@ -166,6 +168,7 @@ export function InterviewCard({ interview, isManager, onEdit, onReschedule, onCa
           )}
           {canCancel && (
             <button
+              data-manage="hiring"
               type="button"
               onClick={() => onCancel(interview)}
               title="Cancel interview"

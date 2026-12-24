@@ -1628,7 +1628,66 @@ async function main() {
     })),
   )
 
-  log.info({ logins: PEOPLE.map((p) => email(p[0])), storage: storageWorks }, 'demo data ready')
+  const logins = [
+    ...PEOPLE.map((p) => email(p[0])),
+    ...(await seedAccessRoles(passwordHash, shiftDay)),
+  ]
+
+  log.info({ logins, storage: storageWorks }, 'demo data ready')
+}
+
+/** Custom access roles, each with one person who can sign in and try it. */
+async function seedAccessRoles(passwordHash: string, shiftId: string): Promise<string[]> {
+  const roles = [
+    {
+      key: 'coordinator',
+      name: 'Account Coordinator',
+      person: ['Casey', 'Ward'],
+      modules: {
+        dashboard: 'VIEW',
+        accounts: 'MANAGE',
+        opportunities: 'VIEW',
+        conversations: 'MANAGE',
+        attendance: 'MANAGE',
+      },
+    },
+    {
+      key: 'people',
+      name: 'People Coordinator',
+      person: ['Riley', 'Shaw'],
+      modules: { employees: 'VIEW', leave: 'MANAGE', attendance: 'MANAGE', docs: 'MANAGE' },
+    },
+  ] as const
+
+  for (const role of roles) {
+    const stored = await db.accessRole.upsert({
+      where: { nameKey: role.name.toLowerCase() },
+      update: {},
+      create: {
+        id: id(`access-role:${role.key}`),
+        name: role.name,
+        nameKey: role.name.toLowerCase(),
+        modules: role.modules,
+      },
+    })
+    const address = `demo.${role.key}@example.com`
+    await db.user.upsert({
+      where: { email: address },
+      update: { passwordHash },
+      create: {
+        id: id(`user:${role.key}`),
+        email: address,
+        passwordHash,
+        firstName: role.person[0],
+        lastName: role.person[1],
+        role: 'BUILDER',
+        accessRoleId: stored.id,
+        designation: role.name,
+        shiftId,
+      },
+    })
+  }
+  return roles.map((role) => `demo.${role.key}@example.com`)
 }
 
 main()

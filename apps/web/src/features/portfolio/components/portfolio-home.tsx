@@ -58,6 +58,7 @@ export function PortfolioHome() {
         <Link
           className="shrink-0 rounded-lg bg-[#252521] px-4 py-2.5 text-sm font-medium text-white"
           to="/portfolio/new"
+          data-manage="portfolio"
         >
           New portfolio
         </Link>

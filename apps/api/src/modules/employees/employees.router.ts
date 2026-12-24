@@ -5,6 +5,7 @@ import { authenticate, type AuthRequest } from '../../shared/middleware/auth'
 import { clientGate } from '../../shared/middleware/client-gate'
 import { requireRole } from '../../shared/middleware/roles'
 import { validate } from '../../shared/middleware/validate'
+import { mayChangeEmail, OWNER_ONLY_LOGIN_MESSAGE } from '../../shared/access/account-takeover'
 import {
   createEmployeeRecord,
   deleteEmployeeRecord,
@@ -26,7 +27,9 @@ const route =
       response.status(created ? 201 : 200).json({ data: await action(request) })
     } catch (error) {
       if (error instanceof EmployeeServiceError) {
-        const status = { NOT_FOUND: 404, VALIDATION: 400, CONFLICT: 409 }[error.code]
+        const status = { NOT_FOUND: 404, VALIDATION: 400, CONFLICT: 409, FORBIDDEN: 403 }[
+          error.code
+        ]
         response.status(status).json({ error: { code: error.code, message: error.message } })
         return
       }
@@ -51,9 +54,14 @@ employeesRouter.post(
 employeesRouter.patch(
   '/:userId',
   validate(updateEmployeeRecordSchema),
-  route('Failed to update employee record', (req) =>
-    updateEmployeeRecord(req.params.userId as string, req.body, req.user!.userId),
-  ),
+  route('Failed to update employee record', async (req) => {
+    const userId = req.params.userId as string
+    // The email lands on the linked account, which a relink may change in the same request.
+    if (!(await mayChangeEmail(req.user!, req.body.userId ?? userId, req.body.email))) {
+      throw new EmployeeServiceError('FORBIDDEN', OWNER_ONLY_LOGIN_MESSAGE)
+    }
+    return updateEmployeeRecord(userId, req.body, req.user!.userId)
+  }),
 )
 employeesRouter.delete(
   '/:userId',

@@ -94,6 +94,7 @@ export function TeamHoursCellPopover({
                 ) : null}
                 {b.isRunningTimer && b.taskId && b.userId ? (
                   <button
+                    data-manage="tasks"
                     type="button"
                     title="Stop and log timer"
                     onClick={() =>

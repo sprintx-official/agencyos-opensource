@@ -1,5 +1,6 @@
 import { recordLeaveChange } from './leave-history'
 import { Prisma, type LeaveStatus } from '@prisma/client'
+import { effectiveRole } from '../../shared/access/access-state'
 import { prisma } from '../../shared/lib/prisma'
 import type { AttendanceLeaveReason, LeaveBalanceDTO, LeaveRequestDTO } from '@agencyos/types'
 import { LEAVE_TYPES } from '@agencyos/types'
@@ -255,7 +256,8 @@ export async function listInbox(
   })
   if (!approver) throw new LeaveError('NOT_FOUND', 'User not found')
 
-  const isHrOrOwner = approver.role === 'HR' || approver.role === 'OWNER'
+  const role = effectiveRole(approverId, approver.role, 'leave')
+  const isHrOrOwner = role === 'HR' || role === 'OWNER'
 
   // HR is the final approver and may act at any stage; a manager sees only their unendorsed queue.
   const scope: Prisma.LeaveRequestWhereInput = isHrOrOwner
@@ -287,8 +289,9 @@ export async function getInboxMeta(userId: string): Promise<InboxMeta> {
   const reportsCount = profile
     ? await prisma.employeeHrProfile.count({ where: { reportsToId: profile.id } })
     : 0
+  const role = effectiveRole(userId, user.role, 'leave')
   return {
-    isApprover: user.role === 'HR' || user.role === 'OWNER',
+    isApprover: role === 'HR' || role === 'OWNER',
     reportsCount,
   }
 }

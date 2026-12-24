@@ -144,6 +144,7 @@ export function CandidatesPanel() {
         {isManager ? (
           <div className="flex flex-wrap items-center gap-2">
             <button
+              data-manage="hiring"
               type="button"
               onClick={() => setFormOpen(true)}
               className="inline-flex items-center bg-accent text-white hover:bg-accent/90 rounded-lg h-9 px-4 text-sm font-medium cursor-pointer shrink-0"
@@ -151,6 +152,7 @@ export function CandidatesPanel() {
               + Add Candidate
             </button>
             <button
+              data-manage="hiring"
               type="button"
               onClick={() => setEmailImportOpen(true)}
               className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-border bg-white px-4 text-sm font-medium text-ink hover:bg-warm"

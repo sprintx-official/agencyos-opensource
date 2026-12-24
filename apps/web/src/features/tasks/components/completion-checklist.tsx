@@ -84,6 +84,7 @@ export function CompletionChecklist({
                   className="group flex items-center gap-2.5 py-1.5 px-2 rounded-md hover:bg-surface transition-colors"
                 >
                   <input
+                    data-manage-value="tasks"
                     type="checkbox"
                     checked={item.isCompleted}
                     onChange={() =>
@@ -105,6 +106,7 @@ export function CompletionChecklist({
                   </span>
                   {canEdit && (
                     <button
+                      data-manage="tasks"
                       onClick={() => deleteMutation.mutate(item.id)}
                       className="opacity-0 group-hover:opacity-100 text-muted hover:text-ink cursor-pointer text-[13px] transition-opacity border-none bg-transparent"
                     >

@@ -70,6 +70,7 @@ export function EmployeesPage() {
           </button>
           {!settingsOpen && (
             <button
+              data-manage="employees"
               type="button"
               onClick={() => setCreating((value) => !value)}
               className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white"

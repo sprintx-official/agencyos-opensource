@@ -213,6 +213,7 @@ export function Files({
             </button>
           </div>
           <button
+            data-manage="files"
             onClick={() => setShowUpload(true)}
             className="flex items-center gap-2 bg-accent text-surface text-sm font-medium px-4 py-2 rounded-lg hover:bg-accent/90 transition-colors"
           >
@@ -279,6 +280,7 @@ export function Files({
               !accountFilter &&
               !projectFilter && (
                 <button
+                  data-manage="files"
                   onClick={() => setShowUpload(true)}
                   className="mt-4 px-4 py-2 text-sm bg-accent text-surface rounded-lg hover:bg-accent/90 transition-colors"
                 >

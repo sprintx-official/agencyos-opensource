@@ -282,6 +282,7 @@ export function CareersEmailImportList({ onBack, onOpenCandidate }: Props) {
                     />
                   </div>
                   <button
+                    data-manage="hiring"
                     type="button"
                     onClick={() => openReview(message)}
                     disabled={!draft.name.trim()}

@@ -55,6 +55,7 @@ export function AdminDeductionsTab() {
           className="min-w-60"
         />
         <button
+          data-manage="leave"
           type="button"
           onClick={() => setAdding(true)}
           className="text-sm bg-ink text-white px-4 py-1.5 rounded hover:opacity-90 cursor-pointer"

@@ -39,6 +39,7 @@ export function AccountSidebar({ account }: { account: Account }) {
             Team
           </h3>
           <button
+            data-manage="accounts"
             onClick={() => setShowAddMember(true)}
             className="text-xs text-muted hover:text-ink transition-colors flex items-center gap-1"
           >

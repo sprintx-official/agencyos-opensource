@@ -106,6 +106,7 @@ export function DeclareBenchPopover({ date, maxHours }: { date: string; maxHours
   return (
     <div className="relative">
       <button
+        data-manage="attendance"
         ref={buttonRef}
         type="button"
         onClick={toggle}

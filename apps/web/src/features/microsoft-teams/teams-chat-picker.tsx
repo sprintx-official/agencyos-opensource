@@ -212,6 +212,7 @@ export function TeamsChatPicker({
           </p>
         )}
         <button
+          data-manage="conversations"
           type="button"
           disabled={!chatId || link.isPending}
           onClick={() => link.mutate(chatId)}

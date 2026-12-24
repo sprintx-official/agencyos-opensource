@@ -86,11 +86,15 @@ function RowContextMenu({
       <button className={MENU_ITEM} onClick={() => run(onOpen)}>
         Open
       </button>
-      <button className={MENU_ITEM} onClick={() => run(onEdit)}>
+      <button data-manage="hiring" className={MENU_ITEM} onClick={() => run(onEdit)}>
         Edit
       </button>
       <div className="border-t border-border my-1" />
-      <button className={`${MENU_ITEM} text-red-600 hover:bg-red-50`} onClick={() => run(onDelete)}>
+      <button
+        data-manage="hiring"
+        className={`${MENU_ITEM} text-red-600 hover:bg-red-50`}
+        onClick={() => run(onDelete)}
+      >
         Delete
       </button>
     </div>
@@ -135,6 +139,7 @@ export function JobOpeningsPanel() {
     <div className="flex flex-col gap-4 min-h-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
+          data-manage="hiring"
           type="button"
           onClick={() => setFormOpen(true)}
           className="inline-flex items-center bg-accent text-white hover:bg-accent/90 rounded-lg h-9 px-4 text-sm font-medium cursor-pointer shrink-0"
@@ -261,6 +266,7 @@ export function JobOpeningsPanel() {
                           <Eye size={14} />
                         </button>
                         <button
+                          data-manage="hiring"
                           type="button"
                           title="Edit job opening"
                           aria-label="Edit job opening"
@@ -270,6 +276,7 @@ export function JobOpeningsPanel() {
                           <Pencil size={14} />
                         </button>
                         <button
+                          data-manage="hiring"
                           type="button"
                           title="Delete job opening"
                           aria-label="Delete job opening"

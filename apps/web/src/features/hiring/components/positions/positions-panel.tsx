@@ -82,6 +82,7 @@ function ContextMenu({
       style={{ left: adjusted?.left ?? pos.x, top: adjusted?.top ?? pos.y }}
     >
       <button
+        data-manage="hiring"
         className={MENU_ITEM}
         onClick={() => {
           onEdit()
@@ -92,6 +93,7 @@ function ContextMenu({
       </button>
       <div className="border-t border-border my-1" />
       <button
+        data-manage="hiring"
         className={`${MENU_ITEM} text-red-600 hover:bg-red-50`}
         disabled={!canDelete}
         onClick={() => {
@@ -140,6 +142,7 @@ export function PositionsPanel() {
     <div className="flex flex-col gap-4 min-h-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
+          data-manage="hiring"
           type="button"
           onClick={() => setFormOpen(true)}
           className="inline-flex items-center bg-accent text-white hover:bg-accent/90 rounded-lg h-9 px-4 text-sm font-medium cursor-pointer shrink-0"
@@ -254,6 +257,7 @@ export function PositionsPanel() {
                       <td className="px-5 py-3 whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1">
                           <button
+                            data-manage="hiring"
                             type="button"
                             title="Edit position"
                             aria-label="Edit position"
@@ -263,6 +267,7 @@ export function PositionsPanel() {
                             <Pencil size={14} />
                           </button>
                           <button
+                            data-manage="hiring"
                             type="button"
                             onClick={() => setDeletePosition(p)}
                             disabled={!canDelete}

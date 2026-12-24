@@ -34,6 +34,7 @@ export function useDesignationSuggestions(enabled: boolean) {
 interface MemberChanges {
   profile: Record<string, string>
   role: string | null
+  accessRoleId: string | null
   designation: { designation: string | null } | null
   shiftId: { value: string | null } | null
 }
@@ -42,9 +43,10 @@ export function useUpdateMember(userId: string, onDone: () => void) {
   const queryClient = useQueryClient()
   const assignShift = useAssignUserShift()
   return useMutation({
-    mutationFn: async ({ profile, role, designation, shiftId }: MemberChanges) => {
+    mutationFn: async ({ profile, role, accessRoleId, designation, shiftId }: MemberChanges) => {
       if (Object.keys(profile).length > 0) await api.put(`/users/${userId}`, profile)
       if (role) await api.patch(`/users/${userId}/role`, { role })
+      if (accessRoleId) await api.put(`/access-roles/assignments/${userId}`, { accessRoleId })
       if (designation) await api.patch(`/users/${userId}/designation`, designation)
       if (shiftId) await assignShift.mutateAsync({ userId, shiftId: shiftId.value })
     },
@@ -88,6 +90,7 @@ export function useInviteUser(successMessage: string, onDone: () => void) {
     mutationFn: async (data: {
       email: string
       role: string
+      accessRoleId?: string
       accountId?: string | null
       projectIds?: string[]
     }) => {

@@ -1,3 +1,4 @@
+import { useCanManage } from '@/shared/lib/access'
 import { useMemo } from 'react'
 import { isBdEquivalent } from '@agencyos/types'
 import { useQueryClient } from '@tanstack/react-query'
@@ -122,8 +123,9 @@ export function DeliverableKanbanView({
   userRole,
   onViewDetail,
 }: DeliverableKanbanViewProps) {
+  const canManage = useCanManage('projects')
   const queryClient = useQueryClient()
-  const canDrag = userRole === 'OWNER' || isBdEquivalent(userRole)
+  const canDrag = canManage && (userRole === 'OWNER' || isBdEquivalent(userRole))
   const projectKey = ['projects', projectId]
 
   const statusMutation = useUpdateDeliverable(projectId)

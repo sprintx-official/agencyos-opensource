@@ -42,6 +42,7 @@ function GridCard({
           onClick={(e) => e.stopPropagation()}
         >
           <button
+            data-manage="files"
             onClick={() => setShareOpen((o) => !o)}
             aria-label="Share"
             title="Share"

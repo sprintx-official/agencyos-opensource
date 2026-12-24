@@ -190,6 +190,7 @@ function ResponseEditor({
               <p className="text-sm text-muted">{response.interviewerNotes || 'No notes'}</p>
             </div>
             <button
+              data-manage="hiring"
               onClick={startEdit}
               className="rounded-lg border border-border px-3 h-8 text-xs font-medium text-ink hover:bg-warm cursor-pointer"
             >

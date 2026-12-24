@@ -49,6 +49,7 @@ export function DocEditorActions({
       <DocumentCollaborationPresence status={collaborationStatus} collaborators={collaborators} />
       {canEdit && onAddSubPage && (
         <button
+          data-manage="docs"
           type="button"
           aria-label="Add sub-page"
           title="Add sub-page"
@@ -61,6 +62,7 @@ export function DocEditorActions({
       {onShareClick && (
         <div className="relative">
           <button
+            data-manage="docs"
             type="button"
             aria-label="Share"
             title="Share"
@@ -108,6 +110,7 @@ export function DocEditorActions({
               </button>
               {canEdit && (
                 <button
+                  data-manage="docs"
                   type="button"
                   role="menuitem"
                   className={docMenuItemClass}

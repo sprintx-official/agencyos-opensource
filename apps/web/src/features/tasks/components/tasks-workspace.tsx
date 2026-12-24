@@ -1,3 +1,4 @@
+import { useCanManage } from '@/shared/lib/access'
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { isBdEquivalent } from '@agencyos/types'
 import { useQueryClient } from '@tanstack/react-query'
@@ -63,7 +64,8 @@ export function TasksWorkspace({
 }: TasksWorkspaceProps) {
   const { user } = useAuthStore()
   const queryClient = useQueryClient()
-  const readOnly = isClient(user?.role)
+  const mayManageTasks = useCanManage('tasks')
+  const readOnly = isClient(user?.role) || !mayManageTasks
   const ledMemberIds = useLedMemberIds()
   const canDeleteTask = (task: TaskInfo) => canDeleteTaskFor(task, user, readOnly, ledMemberIds)
   const isRowEditable = (task: TaskInfo) => isTaskRowEditableFor(task, user, readOnly)

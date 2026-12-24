@@ -106,6 +106,7 @@ export function ConversationSidebar({
           <div className="flex items-center gap-1">
             <div className="relative" ref={createMenuRef}>
               <button
+                data-manage="conversations"
                 type="button"
                 onClick={() => {
                   if (canCreateChannel) setCreateMenuOpen((v) => !v)
@@ -120,6 +121,7 @@ export function ConversationSidebar({
               {canCreateChannel && createMenuOpen && (
                 <div className="absolute top-full right-0 mt-2 w-44 rounded-md border border-border bg-white shadow-lg z-40 py-1">
                   <button
+                    data-manage="conversations"
                     type="button"
                     onClick={() => {
                       setCreateMenuOpen(false)
@@ -130,6 +132,7 @@ export function ConversationSidebar({
                     New channel
                   </button>
                   <button
+                    data-manage="conversations"
                     type="button"
                     onClick={() => {
                       setCreateMenuOpen(false)
@@ -247,6 +250,7 @@ export function ConversationSidebar({
                 <p className="text-sm text-muted text-center">No conversations yet.</p>
                 {canCreateChannel && (
                   <button
+                    data-manage="conversations"
                     type="button"
                     onClick={onCreateChannel}
                     className="mt-1 inline-flex items-center gap-1.5 bg-ink text-surface text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-accent transition-colors"

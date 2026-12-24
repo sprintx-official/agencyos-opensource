@@ -254,7 +254,7 @@ export function ChatComposer({
   }
 
   return (
-    <div className="px-4 pb-4 pt-2 relative">
+    <div className="px-4 pb-4 pt-2 relative" data-manage="conversations">
       {picker && (
         <ComposerPicker
           projectId={projectId}

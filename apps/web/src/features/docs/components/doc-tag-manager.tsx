@@ -252,6 +252,7 @@ export function DocTagManager({ doc, allTags, open, onClose }: DocTagManagerProp
               <p className="text-xs text-ink font-medium">Delete "{contextMenu.tag.name}"?</p>
               <div className="flex gap-2">
                 <button
+                  data-manage="docs"
                   type="button"
                   onClick={() => handleDeleteConfirm(contextMenu.tag.id)}
                   className="flex-1 py-1 rounded-md text-xs font-medium bg-red-600 text-white hover:bg-red-700 transition-colors"
@@ -309,6 +310,7 @@ export function DocTagManager({ doc, allTags, open, onClose }: DocTagManagerProp
           ) : (
             <>
               <button
+                data-manage="docs"
                 type="button"
                 onClick={() =>
                   setEditState({
@@ -326,6 +328,7 @@ export function DocTagManager({ doc, allTags, open, onClose }: DocTagManagerProp
                 Edit
               </button>
               <button
+                data-manage="docs"
                 type="button"
                 onClick={() => {
                   setShareTagId(contextMenu.tag.id)
@@ -344,6 +347,7 @@ export function DocTagManager({ doc, allTags, open, onClose }: DocTagManagerProp
               </button>
               <div className="h-px bg-border mx-2 my-0.5" />
               <button
+                data-manage="docs"
                 type="button"
                 onClick={() => setDeleteConfirmId(contextMenu.tag.id)}
                 className="w-full text-left px-3 py-2 text-xs text-red-600 hover:bg-red-50 transition-colors flex items-center gap-2"

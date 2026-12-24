@@ -161,6 +161,7 @@ export function MessageReminderPopover() {
           Cancel
         </button>
         <button
+          data-manage="conversations"
           type="button"
           disabled={createMutation.isPending || assigneeIds.size === 0}
           onClick={() => {

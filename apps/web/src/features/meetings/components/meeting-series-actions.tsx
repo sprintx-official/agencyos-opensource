@@ -115,6 +115,7 @@ export function MeetingSeriesActions({
       {canManage && (
         <div className="flex flex-wrap items-center gap-1">
           <button
+            data-manage="meetings"
             type="button"
             className={actionClass}
             disabled={editMutation.isPending}

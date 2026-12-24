@@ -136,7 +136,7 @@ export function AssignInterviewersModal({ candidateId, candidateName, onClose }:
                   <span className="block text-xs text-muted truncate">{u.email}</span>
                 </span>
                 <span className="inline-flex items-center rounded-full bg-warm text-muted px-2 py-0.5 text-[11px] font-medium capitalize shrink-0">
-                  {u.role.toLowerCase()}
+                  {u.role?.toLowerCase()}
                 </span>
               </label>
             )

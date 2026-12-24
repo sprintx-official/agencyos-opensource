@@ -108,6 +108,7 @@ export function OverviewTab({
             <div className="flex items-center gap-2 shrink-0">
               {(userRole === 'OWNER' || isBdEquivalent(userRole)) && (
                 <button
+                  data-manage="projects"
                   onClick={onEdit}
                   className="p-2 border border-border rounded-lg text-muted hover:bg-warm hover:text-ink transition-colors"
                   title="Edit project"
@@ -146,6 +147,7 @@ export function OverviewTab({
                   </div>
                 ) : (
                   <button
+                    data-manage="projects"
                     onClick={onDeleteRequest}
                     className="p-2 border border-border rounded-lg text-muted hover:bg-tag-red hover:text-tag-red-text hover:border-tag-red transition-colors"
                     title="Delete project"
@@ -205,6 +207,7 @@ export function OverviewTab({
             </h3>
             {canManageMembers && (
               <button
+                data-manage="projects"
                 onClick={onAddMember}
                 className="text-xs text-muted hover:text-ink transition-colors flex items-center gap-1"
               >

@@ -4,6 +4,7 @@ import { Toaster } from 'sonner'
 import { BD_ROLES } from '@agencyos/types'
 import { AppLayout } from './shared/components/app-layout'
 import { ProtectedRoute } from './app-route-guards'
+import { useAccessSync, useViewOnlyControls } from './shared/lib/access'
 import { publicRoutes } from './app-public-routes'
 import { useAuthStore } from './shared/lib/auth'
 import { ClientRoutes } from './client-routes'
@@ -26,6 +27,8 @@ export function AppRoutes() {
   const user = useAuthStore((s) => s.user)
   const active = useHuddleStore((s) => s.active)
   const location = useLocation()
+  useAccessSync()
+  useViewOnlyControls()
   const backgroundLocation = (location.state as { backgroundLocation?: Location } | null)
     ?.backgroundLocation
 
@@ -48,12 +51,19 @@ export function AppRoutes() {
           {publicRoutes()}
           <Route
             element={
-              <ProtectedRoute>
+              <ProtectedRoute shell>
                 <AppLayout />
               </ProtectedRoute>
             }
           >
-            <Route path="/" element={<Dashboard />} />
+            <Route
+              path="/"
+              element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              }
+            />
             {salesRoutes()}
             {hrRoutes()}
             {workRoutes()}
@@ -67,7 +77,7 @@ export function AppRoutes() {
           <Route
             path="/employees/:employeeId"
             element={
-              <ProtectedRoute roles={['OWNER', 'HR']}>
+              <ProtectedRoute overlay roles={['OWNER', 'HR']}>
                 <EmployeeProfileModal />
               </ProtectedRoute>
             }
@@ -75,7 +85,7 @@ export function AppRoutes() {
           <Route
             path="/tasks/:taskId"
             element={
-              <ProtectedRoute roles={['OWNER', 'HR', ...BD_ROLES, 'BUILDER', 'TEAM_LEAD']}>
+              <ProtectedRoute overlay roles={['OWNER', 'HR', ...BD_ROLES, 'BUILDER', 'TEAM_LEAD']}>
                 <TaskDetailModal />
               </ProtectedRoute>
             }
@@ -83,7 +93,7 @@ export function AppRoutes() {
           <Route
             path="/blockers/:blockerId"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute overlay>
                 <BlockerDetailModal />
               </ProtectedRoute>
             }
@@ -91,7 +101,7 @@ export function AppRoutes() {
           <Route
             path="/opportunities/:opportunityId"
             element={
-              <ProtectedRoute roles={['OWNER', ...BD_ROLES]}>
+              <ProtectedRoute overlay roles={['OWNER', ...BD_ROLES]}>
                 <OpportunityDetailModal />
               </ProtectedRoute>
             }

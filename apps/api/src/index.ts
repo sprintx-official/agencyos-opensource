@@ -105,6 +105,8 @@ import { isAnthropicConfigured } from './shared/lib/anthropic'
 import { startCronJobs } from './modules/cron'
 import { policyRouter } from './modules/policy/policy.router'
 import { startPolicyRefresh } from './shared/lib/policy'
+import { startAccessRefresh } from './shared/access/access-state'
+import { accessRolesRouter } from './modules/access-roles/access-roles.router'
 import { initSocket } from './shared/socket'
 import {
   destroyTaskCollaboration,
@@ -203,6 +205,7 @@ app.use('/api/v1/attendance', attendanceRouter)
 app.use('/api/v1/shifts', shiftRouter)
 app.use('/api/v1/leaves', leavesRouter)
 app.use('/api/v1/policy', policyRouter)
+app.use('/api/v1/access-roles', accessRolesRouter)
 app.use('/api/v1/assets', assetsRouter)
 app.use('/api/v1/hiring', hiringRouter)
 app.use('/api/v1/trash', trashRouter)
@@ -255,8 +258,8 @@ if (
 ) {
   initTaskCollaboration(httpServer)
 }
-// Company rules are read from memory, so they load before the first request or cron tick.
-startPolicyRefresh()
+// Company rules and account access are read from memory, so they load before the first request or cron tick.
+Promise.all([startPolicyRefresh(), startAccessRefresh()])
   .then(() => {
     startCronJobs(io)
     httpServer.listen(PORT, () => {
@@ -264,7 +267,7 @@ startPolicyRefresh()
     })
   })
   .catch((err) => {
-    logger.error({ err }, 'failed to load company rules')
+    logger.error({ err }, 'failed to load company rules or account access')
     process.exit(1)
   })
 

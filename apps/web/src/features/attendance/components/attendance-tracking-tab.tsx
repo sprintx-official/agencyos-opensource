@@ -70,6 +70,7 @@ export function AttendanceTrackingTab() {
                 </div>
                 <label className="flex shrink-0 cursor-pointer items-center gap-2 text-xs text-ink">
                   <input
+                    data-manage-value="teamAttendance"
                     type="checkbox"
                     role="switch"
                     aria-label={`Track attendance for ${name}`}

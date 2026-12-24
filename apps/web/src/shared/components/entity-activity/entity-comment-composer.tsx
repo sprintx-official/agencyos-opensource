@@ -129,7 +129,7 @@ export function EntityCommentComposer({
   if (!user) return null
   const canSend = (!isEmpty || pendingFiles.length > 0) && !uploading && !mutation.isPending
   return (
-    <div className="relative mt-4 border-t border-border pt-4">
+    <div className="relative mt-4 border-t border-border pt-4" data-manage="">
       {picker && (
         <ComposerPicker
           projectId={projectId ?? undefined}
@@ -162,6 +162,7 @@ export function EntityCommentComposer({
           <div className="flex min-w-0 items-center gap-0.5">
             <FormattingToolbar editorRef={editorRef} disabled={disabled || mutation.isPending} />
             <button
+              data-manage=""
               type="button"
               title="Upload attachment"
               disabled={disabled || uploading}

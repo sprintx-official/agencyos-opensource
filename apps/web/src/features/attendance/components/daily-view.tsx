@@ -107,6 +107,7 @@ export function DailyView({
           <div className="flex items-center gap-3">
             {isHr && (
               <button
+                data-manage="teamAttendance"
                 type="button"
                 onClick={() => {
                   setAddPrefill(null)
@@ -218,6 +219,7 @@ export function DailyView({
                           record &&
                           (record.status === 'OPEN' || record.status === 'MISSED_CHECKOUT') ? (
                           <button
+                            data-manage="teamAttendance"
                             type="button"
                             onClick={() => setFixOpen(record)}
                             className="text-xs text-accent hover:text-ink underline-offset-2 hover:underline cursor-pointer"

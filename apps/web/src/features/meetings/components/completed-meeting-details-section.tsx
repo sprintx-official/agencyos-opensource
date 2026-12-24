@@ -260,6 +260,7 @@ export function CompletedMeetingDetailsSection({
         </div>
         {canManage && (
           <button
+            data-manage="meetings"
             type="button"
             onClick={() => setEditing(true)}
             aria-label="Edit meeting details"

@@ -124,6 +124,7 @@ export function DeliveryLogSection({
           </h3>
           {(userRole === 'OWNER' || isBdEquivalent(userRole)) && (
             <button
+              data-manage="projects"
               onClick={() => setShowForm(!showForm)}
               className="text-xs text-muted hover:text-ink transition-colors flex items-center gap-1"
             >
