@@ -112,10 +112,6 @@ const LeavesAdminPage = lazy(() =>
 const AssetsListPage = lazy(() =>
   import('@/features/assets').then((m) => ({ default: m.AssetsListPage })),
 )
-const HiringPage = lazy(() => import('@/features/hiring').then((m) => ({ default: m.HiringPage })))
-const CandidateDetailPage = lazy(() =>
-  import('@/features/hiring').then((m) => ({ default: m.CandidateDetailPage })),
-)
 const ClientShell = lazy(() =>
   import('@/features/client-portal').then((m) => ({ default: m.ClientShell })),
 )
@@ -178,8 +174,6 @@ export {
   Attendance,
   LeavesAdminPage,
   AssetsListPage,
-  HiringPage,
-  CandidateDetailPage,
   ClientShell,
   ClientTasksPage,
   ClientVaultPage,

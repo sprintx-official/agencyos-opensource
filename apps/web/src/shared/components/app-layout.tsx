@@ -19,7 +19,6 @@ const FULL_BLEED_PREFIXES = [
   '/accounts/list',
   '/accounts/kanban',
   '/accounts/workspace',
-  '/hiring/candidates',
 ]
 
 export function AppLayout() {

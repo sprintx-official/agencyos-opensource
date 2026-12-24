@@ -38,7 +38,6 @@ import { attendanceRouter } from './modules/attendance/attendance.router'
 import { shiftRouter } from './modules/attendance/shift.router'
 import { leavesRouter } from './modules/leaves/leaves.router'
 import { assetsRouter } from './modules/assets/assets.router'
-import { hiringRouter } from './modules/hiring/hiring.router'
 import { projectRouter } from './modules/projects/projects.router'
 import { importRouter } from './modules/import/import.router'
 import { meetingRouter } from './modules/meetings/meetings.router'
@@ -92,14 +91,12 @@ import { isExtractorConfigured, startWorkers } from './modules/file-intelligence
 import { stopBoss } from './modules/file-intelligence/queue'
 import { prisma } from './shared/lib/prisma'
 import { startMeetingTranscriptWorker } from './modules/meetings/transcript.worker'
-import { startResumeExtractionWorker } from './modules/hiring/hiring-resume-extraction.worker'
 import { oauthRouter } from './modules/mcp-oauth/oauth.router'
 import { consentRouter } from './modules/mcp-oauth/oauth.consent.router'
 import { githubConnectionsRouter } from './modules/github/github-connections.router'
 import { githubWebhookRouter } from './modules/github/github-webhook.router'
 import { projectRepositoriesRouter } from './modules/github/project-repositories.router'
 import { startGhaziWorker } from './modules/project-assistant/ghazi.worker'
-import { startResumeFillWorker } from './modules/hiring/hiring-resume-fill.worker'
 import { startImportParseWorker } from './modules/import/import.parse.worker'
 import { isAnthropicConfigured } from './shared/lib/anthropic'
 import { startCronJobs } from './modules/cron'
@@ -204,7 +201,6 @@ app.use('/api/v1/shifts', shiftRouter)
 app.use('/api/v1/leaves', leavesRouter)
 app.use('/api/v1/policy', policyRouter)
 app.use('/api/v1/assets', assetsRouter)
-app.use('/api/v1/hiring', hiringRouter)
 app.use('/api/v1/trash', trashRouter)
 app.use('/api/v1/github', githubConnectionsRouter)
 app.use('/api/v1/webhooks/github', githubWebhookRouter)
@@ -238,9 +234,7 @@ function startWorker(name: string, enabled: boolean, start: () => Promise<void>,
 const extractorReady = isExtractorConfigured()
 startWorker('extraction workers', extractorReady, startWorkers, true)
 startWorker('meeting transcript worker', extractorReady, startMeetingTranscriptWorker)
-startWorker('candidate CV extraction worker', extractorReady, startResumeExtractionWorker)
 startWorker('AI workers', isAnthropicConfigured(), async () => {
-  await startResumeFillWorker()
   await startImportParseWorker()
   await startGhaziWorker()
 })

@@ -143,11 +143,7 @@ export function CalendarItemDetailDialog({
               disabled={isJoining}
               className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-surface transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isJoining
-                ? 'Joining…'
-                : item.source === 'interview'
-                  ? 'Join meeting'
-                  : 'Join Huddle'}
+              {isJoining ? 'Joining…' : 'Join Huddle'}
             </button>
           )}
         </div>
@@ -184,7 +180,6 @@ function formatTime(iso: string) {
 
 function getOpenLabel(source: CalendarItem['source']) {
   if (source === 'meeting') return 'Open Meeting'
-  if (source === 'interview') return 'Open Candidate'
   if (source === 'task') return 'Open Task'
   return 'Open Deliverable'
 }

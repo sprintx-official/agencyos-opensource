@@ -35,7 +35,7 @@ export function selectWorkstationNav(userRole: string | undefined) {
   return selectNavByPaths(WORKSTATION_PATHS, userRole)
 }
 
-const HR_DESK_PATHS = ['/employees', '/attendance', '/leaves-admin', '/asset-management', '/hiring']
+const HR_DESK_PATHS = ['/employees', '/attendance', '/leaves-admin', '/asset-management']
 
 export function selectHrDeskNav(userRole: string | undefined) {
   if (userRole !== 'OWNER') return []

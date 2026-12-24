@@ -43,8 +43,7 @@ Built from `process.env.*` / `import.meta.env.*` usage in `apps/api/src` and `ap
 
 | Variable                                                                                                                                                                               | Purpose                                       |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `MICROSOFT_TENANT_ID`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`                                                                                                                | Microsoft Graph (Teams, hiring mailbox)       |
-| `MICROSOFT_CAREERS_MAILBOX`                                                                                                                                                            | Careers mailbox read by hiring                |
+| `MICROSOFT_TENANT_ID`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`                                                                                                                | Microsoft Graph (Teams)                       |
 | `TEAMS_CALLBACK_URL`, `TEAMS_TOKEN_STORE_KEY`                                                                                                                                          | Teams OAuth callback and token encryption key |
 | `GITHUB_INTEGRATION_ENABLED`                                                                                                                                                           | **Gates** the GitHub App integration          |
 | `GITHUB_APP_ID`, `GITHUB_APP_SLUG`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_APP_PRIVATE_KEY_B64`, `GITHUB_WEBHOOK_SECRET`, `GITHUB_TOKEN_STORE_KEY`, `GITHUB_CALLBACK_URL` | GitHub App credentials                        |
@@ -68,11 +67,11 @@ Built from `process.env.*` / `import.meta.env.*` usage in `apps/api/src` and `ap
 
 ## AI workers (run inside the API process)
 
-| Variable            | Purpose                                                                  |
-| ------------------- | ------------------------------------------------------------------------ |
-| `ANTHROPIC_API_KEY` | Anthropic API key; @ghazi (Opus 5.5), import parsing and CV fill need it |
-| `GHAZI_ENABLED`     | **Gates** @ghazi; `true` to enqueue and process replies                  |
-| `GHAZI_USER_ID`     | Optional override of the seeded Ghazi system user                        |
+| Variable            | Purpose                                                         |
+| ------------------- | --------------------------------------------------------------- |
+| `ANTHROPIC_API_KEY` | Anthropic API key; @ghazi (Opus 5.5) and import parsing need it |
+| `GHAZI_ENABLED`     | **Gates** @ghazi; `true` to enqueue and process replies         |
+| `GHAZI_USER_ID`     | Optional override of the seeded Ghazi system user               |
 
 ## Web (`apps/web`, build-time `VITE_*`)
 

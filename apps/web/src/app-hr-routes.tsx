@@ -8,8 +8,6 @@ import {
   Attendance,
   LeavesAdminPage,
   AssetsListPage,
-  HiringPage,
-  CandidateDetailPage,
 } from './lazy-pages'
 
 export function hrRoutes() {
@@ -33,10 +31,6 @@ export function hrRoutes() {
       />
       <Route element={<ProtectedRoute roles={['OWNER', 'HR']} />}>
         <Route path="/asset-management" element={<AssetsListPage />} />
-      </Route>
-      <Route element={<ProtectedRoute roles={['OWNER', 'HR', ...BD_ROLES, 'BUILDER']} />}>
-        <Route path="/hiring" element={<HiringPage />} />
-        <Route path="/hiring/candidates/:id" element={<CandidateDetailPage />} />
       </Route>
       <Route
         path="/team"

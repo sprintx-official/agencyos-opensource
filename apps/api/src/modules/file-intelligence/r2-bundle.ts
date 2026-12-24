@@ -11,7 +11,7 @@ function bundleRootForAttachment(attachmentId: string): string {
   return `extractions/${attachmentId}/`
 }
 
-export function bundleKey(attachmentId: string, relativePath: string): string {
+function bundleKey(attachmentId: string, relativePath: string): string {
   if (relativePath.startsWith('/')) relativePath = relativePath.slice(1)
   return `${bundleRootForAttachment(attachmentId)}${relativePath}`
 }

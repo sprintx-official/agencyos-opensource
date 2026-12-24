@@ -12,3 +12,7 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 ### Changed
 
 - A shift can leave its grace period blank to follow the company rule. Existing shifts keep their value.
+
+### Removed
+
+- The Hiring module: job positions and openings, candidates, interviews, the question bank, CV upload and fill, and careers mailbox import. A migration drops its tables and their data, so back up the database first if you need it. `MICROSOFT_CAREERS_MAILBOX` is no longer read.

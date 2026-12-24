@@ -3,14 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const db = vi.hoisted(() => ({
   findMeetings: vi.fn(),
   findEvents: vi.fn(),
-  findInterviews: vi.fn(),
 }))
 
 vi.mock('../../shared/lib/prisma', () => ({
   prisma: {
     meeting: { findMany: db.findMeetings },
     calendarEvent: { findMany: db.findEvents },
-    interview: { findMany: db.findInterviews },
   },
 }))
 
@@ -23,7 +21,6 @@ beforeEach(() => {
   vi.clearAllMocks()
   db.findMeetings.mockResolvedValue([])
   db.findEvents.mockResolvedValue([])
-  db.findInterviews.mockResolvedValue([])
 })
 
 describe('mergeIntervals', () => {
@@ -93,7 +90,7 @@ describe('getBusyBlocks', () => {
     expect(busy['user-1']).toHaveLength(1)
   })
 
-  it('merges overlapping meetings, time blocks and interviews into one span', async () => {
+  it('merges overlapping meetings and time blocks into one span', async () => {
     db.findMeetings.mockResolvedValue([
       {
         startTime: new Date('2026-09-03T09:00:00.000Z'),
@@ -110,19 +107,11 @@ describe('getBusyBlocks', () => {
         assignees: [],
       },
     ])
-    db.findInterviews.mockResolvedValue([
-      {
-        scheduledAt: new Date('2026-09-03T14:00:00.000Z'),
-        durationMinutes: 45,
-        interviewerId: 'user-1',
-      },
-    ])
 
     const busy = await getBusyBlocks(['user-1'], start, end)
 
     expect(busy['user-1']).toEqual([
       { start: '2026-09-03T09:00:00.000Z', end: '2026-09-03T11:00:00.000Z' },
-      { start: '2026-09-03T14:00:00.000Z', end: '2026-09-03T14:45:00.000Z' },
     ])
   })
 

@@ -962,7 +962,7 @@ async function main() {
     return {
       id: id(`meeting:${i}`),
       title: pick(
-        ['Client check-in', 'Sprint review', 'Discovery call', 'Team sync', 'Hiring panel'],
+        ['Client check-in', 'Sprint review', 'Discovery call', 'Team sync', 'HR check-in'],
         i,
       ),
       meetingType: pick(
@@ -1280,111 +1280,6 @@ async function main() {
       ])
     }
   }
-
-  // ─── Hiring ───────────────────────────────────────────
-  const POSITIONS = [
-    'Frontend Developer',
-    'Backend Developer',
-    'Product Designer',
-    'QA Engineer',
-    'Sales Associate',
-  ]
-  await insert(
-    db.position,
-    POSITIONS.map((title, i) => ({
-      id: id(`position:${i}`),
-      title,
-      department: i === 4 ? 'Sales' : 'Engineering',
-      location: 'Remote',
-      description: 'Demo position.',
-      status: i === 4 ? ('INACTIVE' as const) : ('ACTIVE' as const),
-      createdById: me,
-    })),
-  )
-  await insert(
-    db.jobOpening,
-    POSITIONS.map((title, i) => ({
-      id: id(`opening:${i}`),
-      jobCode: `DEMO-JOB-${i + 1}`,
-      positionId: id(`position:${i}`),
-      quantity: 1 + (i % 2),
-      deadline: at(20 - i * 12),
-      description: `We are hiring a ${title}.`,
-      requirements: 'Two or more years of experience.',
-      salaryRange: 'Negotiable',
-      status: pick(['ACTIVE', 'ACTIVE', 'ACTIVE', 'INACTIVE', 'CLOSED'] as const, i),
-      createdById: u('hr'),
-    })),
-  )
-  const C_STATUS = [
-    'NEW_APPLICANTS',
-    'SCREENED',
-    'CALL_INTERVIEW',
-    'TECHNICAL_INTERVIEW',
-    'FINAL_INTERVIEW',
-    'HIRED',
-    'REJECTED',
-  ] as const
-  await insert(
-    db.candidate,
-    range(42).map((i) => ({
-      id: id(`candidate:${i}`),
-      name: `${pick(['Avery', 'Blake', 'Cameron', 'Devon', 'Emery', 'Finley'], i)} ${pick(['Marsh', 'Nolan', 'Ortiz', 'Pratt', 'Quill', 'Rowe', 'Sable'], i)}`,
-      email: `candidate${i}@example.com`,
-      phone: '+1 555 0111',
-      city: pick(['Austin', 'Leeds', 'Berlin', 'Toronto'], i),
-      institute: 'Example University',
-      educationLevel: 'Bachelor',
-      graduationYear: 2015 + (i % 9),
-      experienceYears: i % 10,
-      expectedSalary: i % 8 === 0 ? 0 : 3000 + (i % 6) * 500,
-      noticePeriod: '2 weeks',
-      appliedJobOpeningId: id(`opening:${i % POSITIONS.length}`),
-      status: pick(C_STATUS, i),
-      hrRemarks: i % 3 ? 'Clear communicator.' : null,
-      createdById: u('hr'),
-      createdAt: at(-(i % 45)),
-    })),
-  )
-  const Q_TYPES = ['CALL_INTERVIEW', 'TECHNICAL_INTERVIEW', 'FINAL_INTERVIEW'] as const
-  await insert(
-    db.question,
-    range(18).map((i) => ({
-      id: id(`question:${i}`),
-      questionText: `${pick(['Describe a project you are proud of', 'How would you debug a slow page', 'Tell us about a disagreement at work', 'Walk through your testing approach'], i)} (${i + 1})?`,
-      idealAnswer: 'Concrete example with trade-offs.',
-      category: pick(['TECHNICAL', 'BEHAVIORAL', 'GENERAL', 'PROBLEM_SOLVING'] as const, i),
-      interviewType: pick(Q_TYPES, i),
-      tags: ['demo'],
-      createdById: u('hr'),
-    })),
-  )
-  const interviews = range(24).map((i) => {
-    const c = (i % 6) * 7 + pick([2, 3, 4], i)
-    const offset = i - 12
-    return {
-      id: id(`interview:${i}`),
-      candidateId: id(`candidate:${c}`),
-      interviewerId: i % 3 === 0 ? me : u(pick(['lead', 'lead2', 'hr'] as Key[], i)),
-      type: pick(Q_TYPES, i),
-      scheduledAt: at(offset, 14),
-      meetingLink: 'https://example.com/interview',
-      status:
-        offset < 0
-          ? i % 5 === 0
-            ? ('CANCELLED' as const)
-            : ('COMPLETED' as const)
-          : ('SCHEDULED' as const),
-      feedback: offset < 0 ? 'Solid answers.' : null,
-      rating: offset < 0 ? 3 + (i % 3) : null,
-      createdById: u('hr'),
-    }
-  })
-  await insert(db.interview, interviews)
-  await insert(
-    db.candidateStageInterviewer,
-    interviews.map((i) => ({ candidateId: i.candidateId, userId: i.interviewerId, stage: i.type })),
-  )
 
   // ─── Smaller tabs ─────────────────────────────────────
   await insert(

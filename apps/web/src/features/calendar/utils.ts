@@ -56,12 +56,11 @@ export function formatViewTitle(view: CalendarView, currentDate: Date, weekDays?
   return currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
 }
 
-export type SourceFilterKey = 'meeting' | 'deadline' | 'task' | 'reminder' | 'interview'
+export type SourceFilterKey = 'meeting' | 'deadline' | 'task' | 'reminder'
 
 export const SOURCE_FILTER_GROUPS: Record<SourceFilterKey, CalendarItemSource[]> = {
   meeting: ['meeting'],
   deadline: ['deliverable_real_deadline', 'deliverable_internal_deadline'],
   task: ['task'],
   reminder: ['reminder', 'time_block'],
-  interview: ['interview'],
 }

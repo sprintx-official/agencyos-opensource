@@ -57,7 +57,7 @@ The schema is `apps/api/prisma/schema.prisma`; migrations are in `apps/api/prism
 | Conversations | `Conversation`, `ConversationMember`, `Message`, `Attachment`, `Huddle`           |
 | Knowledge     | `Doc`, `DocShare`, `RichTextRevision`, `AttachmentExtraction`, `VaultEnvironment` |
 | Meetings      | `Meeting`, `MeetingSchedule`, `ExternalMeetingRecording`, `CalendarEvent`         |
-| HR            | `AttendanceRecord`, `LeaveRequest`, `Holiday`, `EmployeeHrProfile`, `Candidate`   |
+| HR            | `AttendanceRecord`, `LeaveRequest`, `Holiday`, `EmployeeHrProfile`                |
 | Content       | `PortfolioEntry`                                                                  |
 | Agents        | `AssistantThread`, `AgentRun`, `ComputerOrder`                                    |
 
@@ -81,10 +81,10 @@ Socket.io carries chat, presence, typing, edit locks and live updates; each user
 
 **Queue workers (pg-boss, stored in PostgreSQL):**
 
-| Queue                                                                           | Starts when             |
-| ------------------------------------------------------------------------------- | ----------------------- |
-| File extraction, `meeting.transcribe`, `hiring.resume.extract`                  | Extractor configured    |
-| `ghazi.reply`, `import.parse`, `import.commercial-review`, `hiring.resume.fill` | `ANTHROPIC_API_KEY` set |
+| Queue                                                     | Starts when             |
+| --------------------------------------------------------- | ----------------------- |
+| File extraction, `meeting.transcribe`                     | Extractor configured    |
+| `ghazi.reply`, `import.parse`, `import.commercial-review` | `ANTHROPIC_API_KEY` set |
 
 **Company rules** (`apps/api/src/shared/lib/policy.ts`): API modules, cron jobs and MCP tools read one effective-dated rule set from memory. See [decision 006](decisions/006-company-rules.md) and the [rule list](../apps/api/src/modules/policy/README.md).
 
@@ -103,7 +103,7 @@ Cron jobs run in every API process, so run a single API instance unless you have
 | LiveKit                    | Calls and recording                     | `LIVEKIT_*`                          |
 | Attendee                   | Meeting recorder bot                    | `ATTENDEE_*`                         |
 | Web Push                   | Notifications and incoming calls        | `VAPID_*`                            |
-| Microsoft Graph            | Teams, careers mailbox                  | `MICROSOFT_*`                        |
+| Microsoft Graph            | Teams                                   | `MICROSOFT_*`                        |
 | GitHub App                 | Repository context                      | `GITHUB_INTEGRATION_ENABLED`         |
 | Giphy                      | GIF picker                              | `GIPHY_API_KEY`                      |
 

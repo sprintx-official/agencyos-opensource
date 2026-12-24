@@ -1,6 +1,6 @@
 # @agencyos/api
 
-Express 5 + Prisma 7 + PostgreSQL + Socket.io API for AgencyOS. AI workers (@ghazi, import parsing, CV fill) run inside the API process when `ANTHROPIC_API_KEY` is set.
+Express 5 + Prisma 7 + PostgreSQL + Socket.io API for AgencyOS. AI workers (@ghazi, import parsing) run inside the API process when `ANTHROPIC_API_KEY` is set.
 
 ## Layout
 

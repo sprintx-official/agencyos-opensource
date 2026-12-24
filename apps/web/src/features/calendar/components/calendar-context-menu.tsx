@@ -112,42 +112,6 @@ export function CalendarContextMenu({
           </>
         )}
 
-        {item.source === 'interview' && (
-          <>
-            <button
-              className={itemCls}
-              onClick={() => handleNav(`/hiring/candidates/${item.sourceId}`)}
-            >
-              View candidate
-            </button>
-            {item.meetingLink && (
-              <>
-                <button
-                  className={itemCls}
-                  onClick={() => {
-                    const link = item.meetingLink!
-                    const url = /^https?:\/\//i.test(link) ? link : `https://${link}`
-                    window.open(url, '_blank', 'noopener,noreferrer')
-                    onClose()
-                  }}
-                >
-                  Join meeting
-                </button>
-                <button
-                  className={itemCls}
-                  onClick={() => {
-                    navigator.clipboard.writeText(item.meetingLink!)
-                    onCopyLink?.()
-                    onClose()
-                  }}
-                >
-                  Copy meeting link
-                </button>
-              </>
-            )}
-          </>
-        )}
-
         {(item.source === 'deliverable_real_deadline' ||
           item.source === 'deliverable_internal_deadline') && (
           <>

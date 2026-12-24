@@ -144,55 +144,6 @@ export const DELIVERABLE_KANBAN_COLUMNS = [
   { id: 'CANCELLED', label: 'Cancelled' },
 ] as const
 
-export const CANDIDATE_KANBAN_COLUMNS = [
-  { id: 'NEW_APPLICANTS', label: 'New Applicants' },
-  { id: 'SCREENED', label: 'Screened' },
-  { id: 'CALL_INTERVIEW', label: 'Call Interview' },
-  { id: 'TECHNICAL_INTERVIEW', label: 'Technical Interview' },
-  { id: 'FINAL_INTERVIEW', label: 'Final Interview' },
-  { id: 'HIRED', label: 'Hired' },
-  { id: 'REJECTED', label: 'Rejected' },
-] as const
-
-export const CANDIDATE_STATUS_TAG_COLORS: Record<string, string> = {
-  NEW_APPLICANTS: 'bg-tag-blue text-tag-blue-text',
-  SCREENED: 'bg-tag-purple text-tag-purple-text',
-  CALL_INTERVIEW: 'bg-tag-amber text-tag-amber-text',
-  TECHNICAL_INTERVIEW: 'bg-tag-amber text-tag-amber-text',
-  FINAL_INTERVIEW: 'bg-tag-amber text-tag-amber-text',
-  HIRED: 'bg-tag-green text-tag-green-text',
-  REJECTED: 'bg-tag-red text-tag-red-text',
-}
-
-export const JOB_OPENING_STATUS_TAG_COLORS: Record<string, string> = {
-  ACTIVE: 'bg-tag-green text-tag-green-text',
-  INACTIVE: 'bg-gray-100 text-gray-600',
-  CLOSED: 'bg-tag-red text-tag-red-text',
-}
-
-export const CANDIDATE_KANBAN_COLUMN_ACCENT: Record<string, { borderT: string; text: string }> = {
-  NEW_APPLICANTS: { borderT: 'border-t-border', text: 'text-muted' },
-  SCREENED: { borderT: 'border-t-tag-purple-text', text: 'text-tag-purple-text' },
-  CALL_INTERVIEW: { borderT: 'border-t-tag-blue-text', text: 'text-tag-blue-text' },
-  TECHNICAL_INTERVIEW: { borderT: 'border-t-tag-amber-text', text: 'text-tag-amber-text' },
-  FINAL_INTERVIEW: { borderT: 'border-t-tag-teal-text', text: 'text-tag-teal-text' },
-  HIRED: { borderT: 'border-t-tag-green-text', text: 'text-tag-green-text' },
-  REJECTED: { borderT: 'border-t-tag-red-text', text: 'text-tag-red-text' },
-}
-
-export const QUESTION_CATEGORY_TAG_COLORS: Record<string, string> = {
-  TECHNICAL: 'bg-tag-purple text-tag-purple-text',
-  BEHAVIORAL: 'bg-tag-blue text-tag-blue-text',
-  GENERAL: 'bg-warm text-muted',
-  PROBLEM_SOLVING: 'bg-tag-amber text-tag-amber-text',
-}
-
-export const QUESTION_INTERVIEW_TYPE_TAG_COLORS: Record<string, string> = {
-  CALL_INTERVIEW: 'bg-tag-blue text-tag-blue-text',
-  TECHNICAL_INTERVIEW: 'bg-tag-purple text-tag-purple-text',
-  FINAL_INTERVIEW: 'bg-tag-green text-tag-green-text',
-}
-
 export const inputClass =
   'w-full px-3.5 py-2.5 border border-border rounded-lg text-sm text-ink placeholder-muted bg-surface outline-none focus:ring-2 focus:ring-ink/20 focus:border-ink/40 transition-all'
 
