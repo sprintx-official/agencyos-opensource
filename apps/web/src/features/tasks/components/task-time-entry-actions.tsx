@@ -9,6 +9,7 @@ export function TaskTimeEntryActions({ onEdit, onDelete }: TaskTimeEntryActionsP
   return (
     <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
       <button
+        data-manage="tasks"
         type="button"
         title="Edit time entry"
         onClick={onEdit}
@@ -17,6 +18,7 @@ export function TaskTimeEntryActions({ onEdit, onDelete }: TaskTimeEntryActionsP
         <Pencil className="h-3.5 w-3.5" />
       </button>
       <button
+        data-manage="tasks"
         type="button"
         title="Delete time entry"
         onClick={onDelete}

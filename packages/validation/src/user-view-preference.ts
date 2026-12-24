@@ -7,7 +7,6 @@ const VIEW_KEYS = [
   'blockers.list',
   'tasks.list',
   'projects.deliverables',
-  'hiring.candidates.list',
 ] as const
 
 export const viewKeySchema = z.enum(VIEW_KEYS)

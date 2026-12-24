@@ -8,6 +8,8 @@ const baseInvite = z.object({
 
 const teamInvite = baseInvite.extend({
   role: z.enum(['OWNER', 'BD', 'BD_MANAGER', 'BD_INTERN', 'BUILDER', 'TEAM_LEAD', 'HR']),
+  /** A custom role; the stored role is then the base one. */
+  accessRoleId: z.uuid().optional(),
 })
 
 const clientInvite = baseInvite.extend({

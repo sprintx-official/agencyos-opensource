@@ -1,5 +1,7 @@
 import { Server as HttpServer } from 'http'
 import { Server } from 'socket.io'
+import { accessStateOf } from '../access/access-state'
+import { maySendEvent } from '../access/socket-events'
 import { verifyAccessToken } from '../lib/tokens'
 import { prisma } from '../lib/prisma'
 import { logger } from '../lib/logger'
@@ -34,7 +36,7 @@ export function initSocket(httpServer: HttpServer) {
         return next(new Error('Invalid token'))
       }
       socket.userId = payload.userId
-      socket.userRole = payload.role
+      socket.userRole = accessStateOf(payload.userId)?.role ?? payload.role
       next()
     } catch {
       next(new Error('Invalid token'))
@@ -48,6 +50,11 @@ export function initSocket(httpServer: HttpServer) {
     logger.info({ userId, platform: socket.platform }, 'Socket connected')
 
     socket.join(`user:${userId}`)
+    socket.use(([event, ...args], next) => {
+      if (maySendEvent(userId, event)) return next()
+      const ack = args.at(-1)
+      if (typeof ack === 'function') ack({ ok: false, error: 'forbidden' })
+    })
 
     attachPresenceLifecycle(io, socket)
     registerConversationMessageHandlers(io, socket)

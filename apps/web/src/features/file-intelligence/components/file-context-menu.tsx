@@ -63,6 +63,7 @@ export function FileContextMenu({ attachmentId, status, onOpen, onClose, positio
       {status === 'FAILED' && (
         <li>
           <button
+            data-manage="files"
             disabled={retry.isPending}
             onClick={() => retry.mutate()}
             className="w-full text-left px-3 py-1.5 hover:bg-surface"
@@ -74,6 +75,7 @@ export function FileContextMenu({ attachmentId, status, onOpen, onClose, positio
       {status === 'EXTRACTED' && (
         <li>
           <button
+            data-manage="files"
             disabled={reextract.isPending}
             onClick={() => reextract.mutate()}
             className="w-full text-left px-3 py-1.5 hover:bg-surface"
@@ -85,6 +87,7 @@ export function FileContextMenu({ attachmentId, status, onOpen, onClose, positio
       {(status === 'PROCESSING' || status === 'PENDING') && (
         <li>
           <button
+            data-manage="files"
             disabled={cancel.isPending}
             onClick={() => cancel.mutate()}
             className="w-full text-left px-3 py-1.5 hover:bg-surface text-tag-red-text"

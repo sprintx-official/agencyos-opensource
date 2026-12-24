@@ -231,6 +231,7 @@ export function DocEditorPane({
 
               {canAddSubPage && (
                 <button
+                  data-manage="docs"
                   onClick={onAddSubPage}
                   className="mt-4 flex items-center gap-2 text-xs px-3 py-2 rounded-lg transition-colors hover:bg-warm"
                   style={{ color: '#8C8C86', border: '1px dashed #E8E8E4' }}

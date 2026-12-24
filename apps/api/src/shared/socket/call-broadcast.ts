@@ -1,3 +1,4 @@
+import { mayUse } from '../access/access-state'
 import type { Server } from 'socket.io'
 import type { CallIncomingEvent, CallIncomingCancelledEvent } from '@agencyos/types'
 import type { ConversationLite } from '../lib/conversation-access'
@@ -34,7 +35,7 @@ export function ringUserIds(
   payload: CallIncomingEvent,
 ): Promise<number> {
   return (async () => {
-    const targets = uniqueUserIds(userIds)
+    const targets = uniqueUserIds(userIds).filter((id) => mayUse(id, ['conversations']))
     const recipients = await createRingingRecipients(payload.huddleId, targets)
     const receiptByUserId = new Map(
       recipients.map((recipient) => [recipient.userId, recipient.ringingReceipt]),
@@ -68,7 +69,7 @@ export function ringConversationMembers(
 ): Promise<number> {
   return (async () => {
     const memberIds = await getConversationTeamMemberIds(conversation)
-    const targets = memberIds.filter((id) => id !== excludeUserId)
+    const targets = memberIds.filter((id) => id !== excludeUserId && mayUse(id, ['conversations']))
     const recipients = await createRingingRecipients(payload.huddleId, targets)
     const receiptByUserId = new Map(
       recipients.map((recipient) => [recipient.userId, recipient.ringingReceipt]),

@@ -1,3 +1,4 @@
+import type { ModuleAccess } from './access'
 import type { ShiftSummaryDTO } from './shift'
 
 // Mirrors Prisma UserRole/UserStatus; prisma-selects.ts catches drift at build time.
@@ -27,6 +28,8 @@ interface UserBase {
   timezone: string
   createdAt: string
   shift?: ShiftSummaryDTO | null
+  /** Set when a custom role limits this account. */
+  accessRole?: { id: string; name: string; modules?: ModuleAccess } | null
 }
 
 export type User =

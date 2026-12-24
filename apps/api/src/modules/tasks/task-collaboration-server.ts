@@ -155,6 +155,17 @@ export function initTaskCollaboration(httpServer: HttpServer): Server {
   return collaboration
 }
 
+/** Drops a user's editing sessions so they reconnect under their current access. */
+export function closeCollaborationFor(userId: string): void {
+  collaborationServer?.hocuspocus.documents.forEach((document) => {
+    document.getConnections().forEach((connection) => {
+      if ((connection.context as { userId?: unknown } | undefined)?.userId === userId) {
+        connection.close()
+      }
+    })
+  })
+}
+
 export async function destroyTaskCollaboration(): Promise<void> {
   const collaboration = collaborationServer
   if (!collaboration) return

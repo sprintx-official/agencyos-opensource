@@ -100,6 +100,7 @@ export function CalendarContextMenu({
             )}
             {(item.scheduleId ? canCreateMeetingSchedule({ role }) : canWrite) && (
               <button
+                data-manage="calendar"
                 className={itemCls}
                 onClick={() => {
                   onEdit()
@@ -108,42 +109,6 @@ export function CalendarContextMenu({
               >
                 {item.scheduleId ? 'Manage series' : 'Reschedule'}
               </button>
-            )}
-          </>
-        )}
-
-        {item.source === 'interview' && (
-          <>
-            <button
-              className={itemCls}
-              onClick={() => handleNav(`/hiring/candidates/${item.sourceId}`)}
-            >
-              View candidate
-            </button>
-            {item.meetingLink && (
-              <>
-                <button
-                  className={itemCls}
-                  onClick={() => {
-                    const link = item.meetingLink!
-                    const url = /^https?:\/\//i.test(link) ? link : `https://${link}`
-                    window.open(url, '_blank', 'noopener,noreferrer')
-                    onClose()
-                  }}
-                >
-                  Join meeting
-                </button>
-                <button
-                  className={itemCls}
-                  onClick={() => {
-                    navigator.clipboard.writeText(item.meetingLink!)
-                    onCopyLink?.()
-                    onClose()
-                  }}
-                >
-                  Copy meeting link
-                </button>
-              </>
             )}
           </>
         )}
@@ -169,6 +134,7 @@ export function CalendarContextMenu({
             </button>
             {onToggleComplete && (
               <button
+                data-manage="calendar"
                 className={itemCls}
                 onClick={() => {
                   onToggleComplete()
@@ -189,6 +155,7 @@ export function CalendarContextMenu({
         {(item.source === 'reminder' || item.source === 'time_block') && canWrite && (
           <>
             <button
+              data-manage="calendar"
               className={itemCls}
               onClick={() => {
                 onEdit()
@@ -199,6 +166,7 @@ export function CalendarContextMenu({
             </button>
             <div className="my-1 border-t border-border" />
             <button
+              data-manage="calendar"
               className="w-full text-left px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 transition-colors"
               onClick={() => {
                 onDelete()

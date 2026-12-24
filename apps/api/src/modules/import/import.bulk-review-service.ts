@@ -1,5 +1,6 @@
 import { BD_ROLES, type AgentReviewInput, type ParsedMessage } from '@agencyos/types'
 import { agentReviewInputSchema } from '@agencyos/validation'
+import { effectiveRole } from '../../shared/access/access-state'
 import { prisma } from '../../shared/lib/prisma'
 import { getConversationWithAuth } from './import.conversations-service'
 import { agentMessageContent, createAgentReview } from './import.agent-review'
@@ -43,10 +44,11 @@ export async function requireReviewAccess(conversationId: string, userId: string
     where: { id: userId, deletedAt: null },
     select: { role: true, status: true },
   })
-  if (!user || user.status !== 'ACTIVE' || !['OWNER', ...BD_ROLES].includes(user.role)) {
+  const role = user && effectiveRole(userId, user.role, 'importChat')
+  if (!role || user.status !== 'ACTIVE' || !['OWNER', ...BD_ROLES].includes(role)) {
     throw new Error('Reviewer unavailable')
   }
-  const conversation = await getConversationWithAuth(conversationId, user.role, userId)
+  const conversation = await getConversationWithAuth(conversationId, role, userId)
   if (conversation?.type !== 'IMPORTED') throw new Error('Conversation unavailable')
 }
 

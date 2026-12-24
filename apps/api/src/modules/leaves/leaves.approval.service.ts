@@ -1,5 +1,6 @@
 import { leaveChanges, recordLeaveChange } from './leave-history'
 import { Prisma } from '@prisma/client'
+import { effectiveRole } from '../../shared/access/access-state'
 import { prisma } from '../../shared/lib/prisma'
 import type { AttendanceLeaveReason, LeaveRequestDTO } from '@agencyos/types'
 import {
@@ -32,7 +33,8 @@ async function assertCanFinalize(actorId: string, requesterId: string): Promise<
   if (actorId === requesterId) {
     throw new LeaveError('FORBIDDEN', 'You cannot decide on your own request')
   }
-  if (actor.role === 'HR' || actor.role === 'OWNER') return
+  const role = effectiveRole(actorId, actor.role, 'leave')
+  if (role === 'HR' || role === 'OWNER') return
   throw new LeaveError('FORBIDDEN', 'You cannot decide on this request')
 }
 

@@ -37,6 +37,7 @@ export function RecordingBar({ duration, onCancel, onStop }: RecordingBarProps) 
             </svg>
           </button>
           <button
+            data-manage="conversations"
             onClick={onStop}
             className="p-1.5 bg-ink text-white rounded-md hover:bg-ink/90 transition-colors"
             title="Send recording"

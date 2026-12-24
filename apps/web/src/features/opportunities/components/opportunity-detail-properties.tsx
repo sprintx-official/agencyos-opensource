@@ -51,7 +51,7 @@ export function OpportunityDetailProperties({
   )
 
   return (
-    <div className="w-full">
+    <div className="w-full" data-manage-value="opportunities">
       {(opportunity.status === 'LOST' || opportunity.status === 'SKIPPED') && (
         <LostSummary
           opportunity={opportunity}
@@ -249,7 +249,12 @@ function LostSummary({
           {opportunity.lostNote ? ` · ${opportunity.lostNote}` : ''}
         </p>
       </div>
-      <button type="button" onClick={onEdit} className="text-[11px] text-red-700 hover:underline">
+      <button
+        data-manage="opportunities"
+        type="button"
+        onClick={onEdit}
+        className="text-[11px] text-red-700 hover:underline"
+      >
         Edit
       </button>
     </div>

@@ -45,7 +45,6 @@ describe('selectHrDeskNav', () => {
       'Attendance',
       'Leave',
       'Assets',
-      'Hiring',
     ])
     expect(selectHrDeskNav('HR')).toEqual([])
     expect(selectHrDeskNav('BD')).toEqual([])

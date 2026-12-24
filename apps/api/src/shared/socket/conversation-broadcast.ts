@@ -1,3 +1,4 @@
+import { mayUse } from '../access/access-state'
 import type { Server } from 'socket.io'
 import { BD_ROLES } from '@agencyos/types'
 import { prisma } from '../lib/prisma'
@@ -79,6 +80,7 @@ export function broadcastConversationUpdated(
         lastMessageAt: lastMessageAt.toISOString(),
       }
       for (const userId of viewerIds) {
+        if (!mayUse(userId, ['conversations'])) continue
         io.to(`user:${userId}`).emit('conversation:updated', payload)
       }
     } catch (err) {

@@ -9,9 +9,11 @@ import {
   generateRandomToken,
   hashToken,
 } from '../../shared/lib/tokens'
+import { isSessionEnded } from './auth.sessions'
 import { sendPasswordResetEmail } from '../../shared/lib/email'
 import { signAvatarUrl } from '../../shared/lib/avatar'
 import { logger } from '../../shared/lib/logger'
+import { loadAccess, toModuleAccess } from '../../shared/access/access-state'
 import { HttpError, badRequest, unauthorized } from '../../shared/lib/http-error'
 
 const BCRYPT_ROUNDS = 12
@@ -26,24 +28,40 @@ function issueTokens(user: { id: string; role: string }) {
 }
 
 export async function login(email: string, password: string) {
-  const user = await prisma.user.findUnique({ where: { email } })
+  const user = await prisma.user.findUnique({ where: { email }, include: withAccessRole })
   const valid = await bcrypt.compare(password, user?.passwordHash ?? TIMING_DUMMY_HASH)
   if (!user || user.status === 'INACTIVE' || user.deletedAt || !valid) {
     throw unauthorized('INVALID_CREDENTIALS', 'Invalid credentials')
   }
+  return { ...issueTokens(user), user: await toAuthUser(user) }
+}
+
+const withAccessRole = {
+  accessRole: { select: { id: true, name: true, modules: true } },
+} satisfies Prisma.UserInclude
+
+async function toAuthUser(user: Prisma.UserGetPayload<{ include: typeof withAccessRole }>) {
   return {
-    ...issueTokens(user),
-    user: {
-      id: user.id,
-      email: user.email,
-      firstName: user.firstName,
-      lastName: user.lastName,
-      role: user.role,
-      avatarUrl: await signAvatarUrl(user.avatarUrl),
-      hideFinance: user.hideFinance,
-      accountId: user.accountId ?? null,
-    },
+    id: user.id,
+    email: user.email,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    role: user.role,
+    accessRole: user.accessRole
+      ? { ...user.accessRole, modules: toModuleAccess(user.accessRole.modules) }
+      : null,
+    avatarUrl: await signAvatarUrl(user.avatarUrl),
+    hideFinance: user.hideFinance,
+    accountId: user.accountId ?? null,
   }
+}
+
+export async function currentUser(userId: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId }, include: withAccessRole })
+  if (!user || user.status === 'INACTIVE' || user.deletedAt) {
+    throw unauthorized('UNAUTHORIZED', 'Invalid user')
+  }
+  return toAuthUser(user)
 }
 
 export async function refreshSession(token: string) {
@@ -57,7 +75,10 @@ export async function refreshSession(token: string) {
 
   const tokenHash = sha256(token)
   const revoked = await prisma.revokedRefreshToken.findUnique({ where: { tokenHash } })
-  if (revoked) throw unauthorized('REFRESH_TOKEN_REVOKED', 'Token revoked')
+  const issuedAtMs = payload.issuedAtMs ?? (payload.iat ?? 0) * 1000
+  if (revoked || (await isSessionEnded(payload.userId, issuedAtMs, token))) {
+    throw unauthorized('REFRESH_TOKEN_REVOKED', 'Token revoked')
+  }
 
   prisma.revokedRefreshToken
     .deleteMany({ where: { expiresAt: { lt: new Date() } } })
@@ -201,6 +222,7 @@ export async function setupPassword(input: SetupPasswordInput) {
         firstName: input.firstName,
         lastName: input.lastName,
         role: invite.role,
+        accessRoleId: invite.accessRoleId,
         status: 'ACTIVE',
         accountId: isClientInvite ? invite.accountId : null,
         hideFinance: isClientInvite,
@@ -221,6 +243,8 @@ export async function setupPassword(input: SetupPasswordInput) {
 
     await tx.userInvite.update({ where: { id: invite.id }, data: { status: 'ACCEPTED' } })
   })
+  // The new account must be gated from its first request.
+  if (invite.accessRoleId) await loadAccess()
 }
 
 export async function changePassword(userId: string, currentPassword: string, newPassword: string) {

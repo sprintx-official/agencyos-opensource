@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { useCommandPaletteSearch } from '@/shared/hooks/use-command-palette-search'
 import { useAuthStore } from '@/shared/lib/auth'
+import { mayManage, useCanSee } from '@/shared/lib/access'
 import { useImportChatStore } from '@/features/import-chat/import-chat-store'
 import { IconBox, iconBgColor } from './command-palette-icons'
 import { allQuickActions, allNavItems, type ResultItem } from './command-palette-items'
@@ -15,17 +16,18 @@ export function CommandPalette() {
   const listRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
   const { accounts: apiAccounts, projects: apiProjects } = useCommandPaletteSearch(query)
-  const user = useAuthStore((s) => s.user)
-  const role = user?.role ?? 'BUILDER'
+  const canSee = useCanSee()
+  const accessRole = useAuthStore((s) => s.user?.accessRole)
 
-  const navItems = useMemo(
-    () => allNavItems.filter((item) => !item.roles || item.roles.includes(role)),
-    [role],
-  )
+  const navItems = useMemo(() => allNavItems.filter(canSee), [canSee])
 
   const quickActions = useMemo(
-    () => allQuickActions.filter((item) => !item.roles || item.roles.includes(role)),
-    [role],
+    () =>
+      // Quick actions create things, so they need manage access.
+      allQuickActions.filter(
+        (item) => canSee(item) && mayManage(accessRole?.modules, '', item.path),
+      ),
+    [canSee, accessRole],
   )
 
   const filteredQuickActions = useMemo(() => {

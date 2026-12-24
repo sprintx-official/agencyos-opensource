@@ -37,7 +37,6 @@ export function CalendarItemDetail({
 
   function openRecord() {
     if (item!.source === 'meeting') navigate(`/meetings?id=${item!.sourceId}`)
-    else if (item!.source === 'interview') navigate(`/hiring/candidates/${item!.sourceId}`)
     else if (
       item!.source === 'deliverable_real_deadline' ||
       item!.source === 'deliverable_internal_deadline'
@@ -58,7 +57,6 @@ export function CalendarItemDetail({
       : undefined
   const hasRecord = item.source !== 'reminder' && item.source !== 'time_block'
   const canJoinHuddle = canJoinCalendarMeetingHuddle(item, new Date(), meetingEarlyJoinMinutes)
-  const canJoinInterview = item.source === 'interview' && Boolean(item.meetingLink)
 
   return (
     <CalendarItemDetailDialog
@@ -76,17 +74,7 @@ export function CalendarItemDetail({
       onJoin={
         canJoinHuddle && onJoinScheduledHuddle
           ? () => closeAfter(() => onJoinScheduledHuddle(item))
-          : canJoinInterview
-            ? () =>
-                closeAfter(() => {
-                  const link = item.meetingLink!
-                  window.open(
-                    /^https?:\/\//i.test(link) ? link : `https://${link}`,
-                    '_blank',
-                    'noopener,noreferrer',
-                  )
-                })
-            : undefined
+          : undefined
       }
       onCopyMeetingLink={
         item.meetingLink

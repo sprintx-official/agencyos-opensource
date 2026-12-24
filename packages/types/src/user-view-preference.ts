@@ -5,7 +5,6 @@ export type ViewKey =
   | 'blockers.list'
   | 'tasks.list'
   | 'projects.deliverables'
-  | 'hiring.candidates.list'
   | 'fiverr.revenue-orders'
 
 export interface ColumnPreference {

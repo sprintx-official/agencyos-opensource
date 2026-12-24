@@ -16,7 +16,7 @@ Every `package.json` in the root workspace is currently `"private": true`, so no
 
 ## `@agencyos/types`
 
-TypeScript types and a few runtime constants for the API contract. Public API: everything exported from `src/index.ts` (import from the package root). Areas include users and roles (`UserRole`, `SALES_ROLES`, `BD_ROLES`, `hasRole`), accounts, projects, tasks, messages and chat sockets, meetings, docs, files, hiring and attendance. CommonJS output in `dist/`, no runtime dependencies.
+TypeScript types and a few runtime constants for the API contract. Public API: everything exported from `src/index.ts` (import from the package root). Areas include users and roles (`UserRole`, `SALES_ROLES`, `BD_ROLES`, `hasRole`), accounts, projects, tasks, messages and chat sockets, meetings, docs, files and attendance. CommonJS output in `dist/`, no runtime dependencies.
 
 ## `@agencyos/validation`
 

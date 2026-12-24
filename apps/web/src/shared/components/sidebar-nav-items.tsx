@@ -65,18 +65,6 @@ export const navItems = [
     ),
   },
   {
-    label: 'Hiring',
-    path: '/hiring',
-    roles: ['OWNER', 'HR', ...BD_ROLES, 'BUILDER'],
-    icon: (
-      <NavIcon>
-        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M19 8v6M22 11h-6" />
-      </NavIcon>
-    ),
-  },
-  {
     label: 'Accounts',
     path: '/accounts',
     roles: ['OWNER', ...BD_ROLES],
@@ -234,6 +222,18 @@ export const navItems = [
 ]
 
 export const adminItems = [
+  {
+    label: 'Access Roles',
+    path: '/access-roles',
+    roles: ['OWNER'],
+    mobileHidden: true,
+    icon: (
+      <NavIcon>
+        <path d="M12 3 4 6v6c0 4.5 3.4 7.7 8 9 4.6-1.3 8-4.5 8-9V6l-8-3Z" />
+        <path d="m9 12 2 2 4-4" />
+      </NavIcon>
+    ),
+  },
   {
     label: 'Import Chat',
     path: '/import',

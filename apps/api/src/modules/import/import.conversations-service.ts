@@ -1,3 +1,4 @@
+import { mayUse } from '../../shared/access/access-state'
 import { prisma } from '../../shared/lib/prisma'
 import { isBdEquivalent } from '@agencyos/types'
 import { Prisma, ConversationType, MessageType, Platform, SenderType } from '@prisma/client'
@@ -25,6 +26,12 @@ export const messageDetailInclude = {
   },
 } satisfies Prisma.MessageInclude
 
+/** Accounts and Import Chat show client conversations; team chat belongs to Conversations. */
+export const readsImportedOnly = (userId: string) => !mayUse(userId, ['conversations'])
+
+const importedOnlyWhere = (userId: string): Prisma.ConversationWhereInput =>
+  readsImportedOnly(userId) ? { AND: [{ type: 'IMPORTED' }] } : {}
+
 export async function getConversationWithAuth(
   conversationId: string,
   role: string,
@@ -35,6 +42,7 @@ export async function getConversationWithAuth(
       id: conversationId,
       deletedAt: null,
       ...conversationVisibilityWhere(userId, role),
+      ...importedOnlyWhere(userId),
     },
   })
 }

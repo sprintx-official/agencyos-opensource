@@ -1,3 +1,4 @@
+import { customRoleAllows } from '@/shared/lib/access'
 import { canListAccounts } from '@/shared/lib/role-access'
 import { useAuthStore } from '@/shared/lib/auth'
 import { useAllUsers } from '@/shared/hooks/use-all-users'
@@ -32,7 +33,7 @@ export function useDocProjects(enabled = true) {
   return useQuery<DocProjectOption[]>({
     queryKey: ['projects-list'],
     queryFn: async () => (await api.get('/projects', { params: { limit: 100 } })).data.data,
-    enabled,
+    enabled: enabled && customRoleAllows('/projects'),
   })
 }
 

@@ -108,7 +108,12 @@ export function CaseStudyEditor({
   const leaks = nameLeaks(anonymousName, entry.title)
 
   return (
-    <form className="space-y-6" id="case-study-form" onSubmit={submit}>
+    <form
+      className="space-y-6"
+      id="case-study-form"
+      data-manage-value="portfolio"
+      onSubmit={submit}
+    >
       <SectionCard
         title="Case study page"
         description="Builds the /work page on the website. Use only facts from the case study."
@@ -164,6 +169,7 @@ export function CaseStudyEditor({
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="flex justify-end">
         <button
+          data-manage="portfolio"
           className="rounded-lg bg-[#252521] px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50"
           disabled={saving}
           type="submit"

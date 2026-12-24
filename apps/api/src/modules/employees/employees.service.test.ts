@@ -84,7 +84,7 @@ describe('updateEmployeeWithClient', () => {
       value.prisma as never,
       'wrong-user',
       { userId: 'correct-user' },
-      'actor-1',
+      { userId: 'actor-1', role: 'HR' },
     )
 
     expect(value.tx.employeeHrProfile.update).toHaveBeenCalledWith({
@@ -106,7 +106,7 @@ describe('updateEmployeeWithClient', () => {
         ineligible.prisma as never,
         'wrong-user',
         { userId: 'correct-user' },
-        'actor-1',
+        { userId: 'actor-1', role: 'HR' },
       ),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
 
@@ -117,7 +117,7 @@ describe('updateEmployeeWithClient', () => {
         linked.prisma as never,
         'wrong-user',
         { userId: 'correct-user' },
-        'actor-1',
+        { userId: 'actor-1', role: 'HR' },
       ),
     ).rejects.toMatchObject({ code: 'CONFLICT' })
   })

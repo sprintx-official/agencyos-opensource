@@ -28,6 +28,7 @@ export function OpportunityWorkspaceHeader({
         </h1>
         {canAdd && (
           <button
+            data-manage="opportunities"
             onClick={onAdd}
             className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent/90"
           >

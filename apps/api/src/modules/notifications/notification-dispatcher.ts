@@ -1,3 +1,5 @@
+import type { ModuleKey } from '@agencyos/types'
+import { mayUse } from '../../shared/access/access-state'
 import type { Server } from 'socket.io'
 import type { ConversationType, EntityType, NotificationType, UserRole } from '@prisma/client'
 import { prisma } from '../../shared/lib/prisma'
@@ -67,6 +69,17 @@ export async function loadRecipientRoles(recipientIds: string[]): Promise<Map<st
   return new Map<string, UserRole>(users.map((u: { id: string; role: UserRole }) => [u.id, u.role]))
 }
 
+/** The module a notification leads into, so a custom role without it hears nothing about it. */
+function payloadModule(payload: DispatchPayload): ModuleKey | undefined {
+  if (payload.taskId) return 'tasks'
+  if (payload.blockerId) return 'blockers'
+  if (payload.meetingId) return 'meetings'
+  if (payload.opportunityId) return 'opportunities'
+  if (payload.conversationId) return 'conversations'
+  if (payload.deliverableId) return 'projects'
+  return undefined
+}
+
 export async function dispatch(io: Server, input: DispatchInput): Promise<void> {
   const { recipientIds, type, persist, payload } = input
   const dedup = 'dedup' in input ? input.dedup : undefined
@@ -82,7 +95,8 @@ export async function dispatch(io: Server, input: DispatchInput): Promise<void> 
     const role = recipientRoleById.get(id)
     if (!role) return false
     if (role === 'CLIENT') return CLIENT_VISIBLE_TYPES.includes(type)
-    return true
+    const module = payloadModule(payload)
+    return !module || mayUse(id, [module])
   })
 
   await Promise.all(

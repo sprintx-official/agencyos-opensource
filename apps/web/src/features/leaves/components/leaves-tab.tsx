@@ -17,6 +17,7 @@ export function LeavesTab() {
       <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
         <h2 className="text-sm font-medium text-ink">Leaves</h2>
         <button
+          data-manage="attendance"
           type="button"
           onClick={() => setApplyOpen(true)}
           className="text-xs bg-ink text-white px-3 py-1.5 rounded hover:opacity-90 cursor-pointer"

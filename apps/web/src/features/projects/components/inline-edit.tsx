@@ -1,3 +1,4 @@
+import { useCanManage } from '@/shared/lib/access'
 import { useState, useRef, useEffect } from 'react'
 
 interface InlineEditProps {
@@ -17,6 +18,8 @@ export function InlineEdit({
   type = 'text',
   disabled = false,
 }: InlineEditProps) {
+  const canManage = useCanManage('')
+  const locked = disabled || !canManage
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(value)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -39,9 +42,9 @@ export function InlineEdit({
   if (!editing) {
     return (
       <span
-        onClick={disabled ? undefined : () => setEditing(true)}
-        className={`rounded px-1 -mx-1 transition-colors ${disabled ? '' : 'cursor-pointer hover:bg-warm/60'} ${className}`}
-        title={disabled ? undefined : 'Click to edit'}
+        onClick={locked ? undefined : () => setEditing(true)}
+        className={`rounded px-1 -mx-1 transition-colors ${locked ? '' : 'cursor-pointer hover:bg-warm/60'} ${className}`}
+        title={locked ? undefined : 'Click to edit'}
       >
         {value}
       </span>
@@ -80,6 +83,7 @@ export function InlineStatusEdit({
   onSave,
   disabled = false,
 }: InlineStatusEditProps) {
+  const canManage = useCanManage('')
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -97,7 +101,7 @@ export function InlineStatusEdit({
   return (
     <div ref={ref} className="relative inline-block">
       <button
-        disabled={disabled}
+        disabled={disabled || !canManage}
         onClick={() => setOpen(!open)}
         className={`text-[11px] px-2 py-0.5 rounded-full font-medium transition-opacity ${disabled ? 'cursor-default opacity-100' : 'cursor-pointer hover:opacity-80'} ${current.bg} ${current.text}`}
         title={disabled ? undefined : 'Click to change status'}
@@ -108,6 +112,7 @@ export function InlineStatusEdit({
         <div className="absolute top-full mt-1 left-0 z-50 bg-white border border-border rounded-lg shadow-lg py-1 min-w-[140px]">
           {Object.entries(options).map(([key, opt]) => (
             <button
+              data-manage-value="projects"
               key={key}
               onClick={() => {
                 if (key !== value) onSave(key)

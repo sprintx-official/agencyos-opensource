@@ -117,6 +117,7 @@ export function QuickRecording() {
             className="min-w-0 flex-1 rounded-lg border border-border px-3 py-1.5 text-sm text-ink outline-none placeholder:text-muted focus:border-ink/40 focus:ring-1 focus:ring-ink/10 disabled:opacity-50"
           />
           <button
+            data-manage="meetings"
             type="submit"
             disabled={disabled}
             className="shrink-0 rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40"

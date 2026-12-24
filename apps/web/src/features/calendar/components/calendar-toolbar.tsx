@@ -8,7 +8,6 @@ const SOURCE_FILTER_LABELS: Record<SourceFilterKey, string> = {
   deadline: 'Deadlines',
   meeting: 'Meetings',
   task: 'Tasks',
-  interview: 'Interviews',
   reminder: 'Reminders',
 }
 

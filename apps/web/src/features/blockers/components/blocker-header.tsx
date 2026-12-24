@@ -98,6 +98,7 @@ function MoreMenu({ onDelete }: { onDelete: () => void }) {
       {open && !confirming && (
         <div className="absolute top-full right-0 mt-1 bg-white border border-border rounded-lg shadow-lg py-1 z-50 min-w-[150px]">
           <button
+            data-manage="blockers"
             type="button"
             className="w-full text-left text-destructive text-xs px-3 py-1.5 hover:bg-warm cursor-pointer transition-colors"
             onClick={() => {

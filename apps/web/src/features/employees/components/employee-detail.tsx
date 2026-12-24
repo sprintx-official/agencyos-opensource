@@ -47,6 +47,7 @@ export function EmployeeDetail({
           icon={<BriefcaseBusiness className="size-4" aria-hidden="true" />}
           action={
             <button
+              data-manage="employees"
               type="button"
               onClick={() => setEditing(true)}
               className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-medium text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent sm:text-sm"

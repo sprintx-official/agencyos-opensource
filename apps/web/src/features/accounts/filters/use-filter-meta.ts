@@ -1,3 +1,4 @@
+import { customRoleAllows } from '@/shared/lib/access'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/shared/lib/api'
 import type { AccountTagInfo, SalesChannel, User } from '@agencyos/types'
@@ -40,6 +41,7 @@ export function useOwnerOptions() {
 export function useSalesChannels() {
   return useQuery<SalesChannel[]>({
     queryKey: ['sales-channels', 'select-options'],
+    enabled: customRoleAllows('/sales-channels'),
     queryFn: async () => {
       const res = await api.get('/sales-channels', { params: { limit: 200 } })
       return res.data.data ?? res.data

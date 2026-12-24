@@ -95,6 +95,7 @@ export function EditableNumberCell({
       : `${prefix ?? ''}${num.toLocaleString()}`
   return (
     <button
+      data-manage-value="projects"
       type="button"
       onClick={() => !masked && setEditing(true)}
       disabled={masked}
@@ -181,6 +182,7 @@ export function EditableMonthCell({
   }
   return (
     <button
+      data-manage-value="projects"
       type="button"
       onClick={() => setEditing(true)}
       className="text-left w-full truncate text-[12px] hover:bg-warm/50 rounded px-1 -mx-1 py-0.5 transition-colors cursor-text"

@@ -48,6 +48,7 @@ export function SalesChannels() {
           Sales Channels
         </h1>
         <button
+          data-manage="salesChannels"
           onClick={() => setShowCreate(true)}
           className="flex items-center gap-2 bg-accent text-surface text-sm font-medium px-4 py-1.5 rounded-lg hover:bg-accent/90 transition-colors"
         >
@@ -135,6 +136,7 @@ export function SalesChannels() {
             Create your first sales channel to track performance.
           </p>
           <button
+            data-manage="salesChannels"
             onClick={() => setShowCreate(true)}
             className="text-sm font-medium text-accent hover:underline"
           >

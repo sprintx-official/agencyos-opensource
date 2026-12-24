@@ -157,7 +157,10 @@ export function CompletedMeetingRecording({
   }
 
   return (
-    <label className="w-full h-full flex flex-col items-center justify-center gap-2 text-white/70 cursor-pointer hover:bg-white/5 transition-colors">
+    <label
+      data-manage="meetings"
+      className="w-full h-full flex flex-col items-center justify-center gap-2 text-white/70 cursor-pointer hover:bg-white/5 transition-colors"
+    >
       <svg
         width="32"
         height="32"
@@ -175,6 +178,7 @@ export function CompletedMeetingRecording({
       <p className="text-sm font-medium text-white/85">Upload video recording</p>
       <p className="text-xs text-white/50">MP4, WebM, MOV, AVI, or MKV — up to 50GB</p>
       <input
+        data-manage="meetings"
         type="file"
         accept="video/mp4,video/webm,video/quicktime,video/x-msvideo,video/x-matroska,audio/webm,audio/mp4"
         onChange={handleRecordingUpload}

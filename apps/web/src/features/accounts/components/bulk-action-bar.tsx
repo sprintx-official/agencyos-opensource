@@ -86,6 +86,7 @@ export function BulkActionBar({ selectedIds, onClear, bdUsers, tags }: BulkActio
 
       <div className="relative">
         <button
+          data-manage="accounts"
           onClick={() => setOpenDropdown(openDropdown === 'assign' ? null : 'assign')}
           disabled={anyPending}
           className="text-[11px] px-2.5 py-1 rounded-md border border-blue-300 bg-white text-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -138,6 +139,7 @@ export function BulkActionBar({ selectedIds, onClear, bdUsers, tags }: BulkActio
 
       <div className="relative">
         <button
+          data-manage="accounts"
           onClick={() => setOpenDropdown(openDropdown === 'tag' ? null : 'tag')}
           disabled={anyPending}
           className="text-[11px] px-2.5 py-1 rounded-md border border-blue-300 bg-white text-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -163,6 +165,7 @@ export function BulkActionBar({ selectedIds, onClear, bdUsers, tags }: BulkActio
       </div>
 
       <button
+        data-manage="accounts"
         onClick={() => deleteMutation.mutate()}
         disabled={anyPending}
         className="text-[11px] px-2.5 py-1 rounded-md border border-red-300 bg-white text-red-600 disabled:opacity-50 disabled:cursor-not-allowed"

@@ -88,6 +88,7 @@ export function FilesTab({ accountId, accountName }: { accountId: string; accoun
           }}
         />
         <button
+          data-manage="accounts"
           onClick={() => setShowUpload(true)}
           className="ml-auto flex items-center gap-1.5 bg-accent text-surface text-sm font-medium px-4 py-1.5 rounded-lg hover:bg-accent/90 transition-colors"
         >

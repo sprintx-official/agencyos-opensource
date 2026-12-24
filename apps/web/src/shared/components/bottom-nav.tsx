@@ -3,6 +3,7 @@ import { useIsMobile } from '@/shared/hooks/use-is-mobile'
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useAuthStore } from '@/shared/lib/auth'
+import { useCanManage, useCanSee } from '@/shared/lib/access'
 import { logoutSession } from '@/shared/lib/api'
 import { unsubscribeFromPush } from '@/shared/lib/push-subscription'
 import { navItems, adminItems, roleLabel } from './sidebar'
@@ -121,10 +122,12 @@ export function BottomNav() {
   const location = useLocation()
   const user = useAuthStore((s) => s.user)
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const canSee = useCanSee()
+  const mayCheckIn = useCanManage('attendance')
 
   if (!user) return null
 
-  const allItems = [...navItems, ...adminItems].filter((item) => item.roles.includes(user.role))
+  const allItems = [...navItems, ...adminItems].filter(canSee)
   const primaryItems = allItems
     .filter((item) => bottomBarPaths.includes(item.path))
     .sort((a, b) => bottomBarPaths.indexOf(a.path) - bottomBarPaths.indexOf(b.path))
@@ -139,7 +142,7 @@ export function BottomNav() {
 
   return (
     <>
-      {user.role !== 'OWNER' && <MobileDutyBar />}
+      {user.role !== 'OWNER' && mayCheckIn && <MobileDutyBar />}
 
       {/* Floating pill bottom bar */}
       <div className="md:hidden fixed bottom-3 left-4 right-4 z-50 safe-bottom">
@@ -286,7 +289,7 @@ function BottomDrawer({ items, onClose }: { items: typeof navItems; onClose: () 
                 {user.firstName} {user.lastName}
               </p>
               <p className="text-[11px] text-muted leading-tight mt-0.5">
-                {roleLabel[user.role] || user.role}
+                {user.accessRole?.name ?? roleLabel[user.role] ?? user.role}
               </p>
             </div>
             <button

@@ -7,7 +7,6 @@ export const CALENDAR_ITEM_SOURCES = [
   'task',
   'reminder',
   'time_block',
-  'interview',
 ] as const
 
 export type CalendarItemSource = (typeof CALENDAR_ITEM_SOURCES)[number]

@@ -5,7 +5,7 @@
 
 ## Context
 
-AgencyOS runs AI features that need a code-capable agent with tools: @ghazi project-chat replies, opportunity enrichment, hiring CV fill. They must not be tied to API-key billing or run inside the request-serving API process.
+AgencyOS runs AI features that need a code-capable agent with tools: @ghazi project-chat replies, opportunity enrichment. They must not be tied to API-key billing or run inside the request-serving API process.
 
 ## Decision
 

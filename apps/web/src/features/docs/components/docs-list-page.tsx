@@ -195,6 +195,7 @@ export function DocsListPage({
           {headerExtra}
           {!isClientUser && !embedded && (
             <button
+              data-manage="docs"
               onClick={() => setImportOpen(true)}
               className="text-xs text-muted hover:text-ink transition-colors"
             >
@@ -202,6 +203,7 @@ export function DocsListPage({
             </button>
           )}
           <button
+            data-manage="docs"
             onClick={handleCreateDoc}
             disabled={createDoc.isPending}
             className="flex items-center gap-1.5 bg-accent text-white hover:bg-ink rounded-lg px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-50"
@@ -273,6 +275,7 @@ export function DocsListPage({
               </button>
             ) : (
               <button
+                data-manage="docs"
                 onClick={handleCreateDoc}
                 disabled={createDoc.isPending}
                 className="bg-accent text-white hover:bg-ink rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50"

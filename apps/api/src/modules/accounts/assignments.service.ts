@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { effectiveRole } from '../../shared/access/access-state'
 import { prisma } from '../../shared/lib/prisma'
 
 export class BuilderNotAssignableError extends Error {
@@ -10,7 +11,10 @@ export class BuilderNotAssignableError extends Error {
 
 export async function addAssignment(accountId: string, userId: string) {
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } })
-  if (user?.role === 'BUILDER') throw new BuilderNotAssignableError()
+  // A custom role with Accounts is stored as a builder but works accounts.
+  if (user && effectiveRole(userId, user.role, 'accounts') === 'BUILDER') {
+    throw new BuilderNotAssignableError()
+  }
   return prisma.accountAssignment.create({
     data: { accountId, userId },
     include: {

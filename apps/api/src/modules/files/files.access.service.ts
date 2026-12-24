@@ -1,3 +1,4 @@
+import { mayOpenAttachment } from '../../shared/access/attachment-modules'
 import type { Prisma } from '@prisma/client'
 import { isBdEquivalent } from '@agencyos/types'
 import { prisma } from '../../shared/lib/prisma'
@@ -22,6 +23,8 @@ export async function canAccessFile(
   role: string,
   clientProjectIds?: readonly string[],
 ): Promise<{ allowed: boolean }> {
+  // A custom role opens an attachment only through a module it has.
+  if (!(await mayOpenAttachment(userId, fileId))) return { allowed: false }
   if (role === 'OWNER' || isBdEquivalent(role)) return { allowed: true }
 
   const file = await prisma.attachment.findFirst({

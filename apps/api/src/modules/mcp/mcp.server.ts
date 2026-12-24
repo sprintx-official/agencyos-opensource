@@ -51,6 +51,7 @@ import {
 } from './lib/project-workspace-instructions'
 import type { ToolContext, WrappedTool } from './mcp.tool-wrapper'
 import { canSeeFinance } from './lib/finance-visibility'
+import { toolAllowedByModules } from './lib/module-tools'
 import type { ZodType } from 'zod'
 import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { hrTools } from './mcp-hr-tools'
@@ -349,7 +350,7 @@ export function serverInstructionsFor(ctx: ToolContext): string {
 }
 
 export function toolsForContext(ctx: ToolContext): RegisteredTool[] {
-  return TOOLS.filter((t) =>
+  return TOOLS.filter((t) => toolAllowedByModules(t.name, ctx.userId)).filter((t) =>
     isComputerTool(t.name)
       ? canUseComputerTools(ctx)
       : toolVisibleTo(t.name, ctx) &&

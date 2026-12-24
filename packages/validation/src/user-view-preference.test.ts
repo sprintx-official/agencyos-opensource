@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { viewKeySchema } from './user-view-preference'
 
 describe('viewKeySchema', () => {
-  it('accepts the Hiring candidate list preference key', () => {
-    expect(viewKeySchema.parse('hiring.candidates.list')).toBe('hiring.candidates.list')
+  it('accepts a registered preference key', () => {
+    expect(viewKeySchema.parse('tasks.list')).toBe('tasks.list')
   })
 
-  it('rejects an unregistered Hiring preference key', () => {
-    expect(viewKeySchema.safeParse('hiring.candidate.list').success).toBe(false)
+  it('rejects an unregistered preference key', () => {
+    expect(viewKeySchema.safeParse('task.list').success).toBe(false)
   })
 })

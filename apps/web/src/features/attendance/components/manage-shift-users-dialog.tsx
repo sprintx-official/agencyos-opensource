@@ -144,6 +144,7 @@ export function ManageShiftUsersDialog({ shift, onClose }: Props) {
                     </div>
                     {onThisShift ? (
                       <button
+                        data-manage="teamAttendance"
                         type="button"
                         onClick={() => onRemove(user)}
                         disabled={assign.isPending}
@@ -154,6 +155,7 @@ export function ManageShiftUsersDialog({ shift, onClose }: Props) {
                       </button>
                     ) : (
                       <button
+                        data-manage="teamAttendance"
                         type="button"
                         onClick={() => onAssign(user)}
                         disabled={assign.isPending}

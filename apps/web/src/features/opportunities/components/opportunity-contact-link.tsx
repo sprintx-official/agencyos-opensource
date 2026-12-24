@@ -53,6 +53,7 @@ export function OpportunityContactLink({
         <div className="flex items-center gap-1.5">
           <span className={fieldValueClass}>{accountContact.name}</span>
           <button
+            data-manage="opportunities"
             onClick={() => linkMutation.mutate(null)}
             className="text-[10px] text-muted hover:text-red-500 transition-colors"
           >
@@ -61,7 +62,11 @@ export function OpportunityContactLink({
         </div>
       ) : accountId ? (
         <div className="relative">
-          <button onClick={() => setOpen(!open)} className="text-xs text-accent hover:underline">
+          <button
+            data-manage="opportunities"
+            onClick={() => setOpen(!open)}
+            className="text-xs text-accent hover:underline"
+          >
             Link Contact
           </button>
           {open && (

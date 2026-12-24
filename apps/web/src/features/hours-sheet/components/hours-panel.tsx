@@ -130,6 +130,7 @@ export function HoursPanel() {
           {role === 'OWNER' && (
             <div className="relative">
               <button
+                data-manage="attendance"
                 onClick={() => setShowShare((v) => !v)}
                 className="text-xs px-3 py-1.5 border border-border rounded-lg text-muted hover:bg-warm hover:text-ink transition-colors"
               >

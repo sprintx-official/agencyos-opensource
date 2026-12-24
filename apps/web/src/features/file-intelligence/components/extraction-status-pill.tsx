@@ -142,6 +142,7 @@ export function ExtractionStatusPill({
             <p className="text-xs text-muted">No error details available.</p>
           )}
           <button
+            data-manage="files"
             onClick={() => retry.mutate()}
             disabled={retry.isPending}
             className="w-full px-3 py-1.5 text-xs bg-ink text-surface rounded-md hover:bg-ink/90 transition-colors disabled:opacity-50"

@@ -17,7 +17,7 @@ export function useLedMemberIds(): Set<string> {
   return useMemo(() => {
     const ids = new Set<string>()
     for (const team of data ?? []) {
-      for (const member of team.members) ids.add(member.id)
+      for (const member of team.members ?? []) ids.add(member.id)
     }
     return ids
   }, [data])

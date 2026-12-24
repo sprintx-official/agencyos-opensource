@@ -44,7 +44,7 @@ export async function getBusyBlocks(
     OR: [{ createdById: { in: userIds } }, { assignees: { some: { userId: { in: userIds } } } }],
   }
 
-  const [meetings, events, interviews] = await Promise.all([
+  const [meetings, events] = await Promise.all([
     prisma.meeting.findMany({
       where: { deletedAt: null, AND: [overlapsWindow, meetingParticipant] },
       select: {
@@ -66,15 +66,6 @@ export async function getBusyBlocks(
         createdById: true,
         assignees: { select: { userId: true } },
       },
-    }),
-    prisma.interview.findMany({
-      where: {
-        deletedAt: null,
-        status: { not: 'CANCELLED' },
-        interviewerId: { in: userIds },
-        scheduledAt: { gte: new Date(start.getTime() - 24 * 60 * 60 * 1000), lte: end },
-      },
-      select: { scheduledAt: true, durationMinutes: true, interviewerId: true },
     }),
   ])
 
@@ -103,12 +94,6 @@ export async function getBusyBlocks(
       ...event.assignees.map((a: { userId: string }) => a.userId),
     ])
     for (const userId of participants) add(userId, event.startTime, event.endTime)
-  }
-
-  for (const interview of interviews) {
-    const from = interview.scheduledAt
-    const to = new Date(from.getTime() + interview.durationMinutes * 60 * 1000)
-    add(interview.interviewerId, from, to)
   }
 
   const result: Record<string, BusyBlock[]> = {}

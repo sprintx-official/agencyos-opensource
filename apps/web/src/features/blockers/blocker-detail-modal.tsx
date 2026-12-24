@@ -1,3 +1,4 @@
+import { useCanManage } from '@/shared/lib/access'
 import { Modal } from '@/shared/components/modal'
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router'
@@ -138,7 +139,9 @@ export default function BlockerDetailModal() {
     user?.role !== 'BUILDER' ||
     blocker?.assignedToId === user?.id ||
     (!!blocker && ledMemberIds.has(blocker.assignedToId))
-  const canEdit = (!isLocked || isOwnLock) && roleCanEdit && connection === 'connected'
+  const mayManageBlockers = useCanManage('blockers')
+  const canEdit =
+    mayManageBlockers && (!isLocked || isOwnLock) && roleCanEdit && connection === 'connected'
 
   const [localBlocker, setLocalBlocker] = useState<BlockerInfo | null>(null)
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved')

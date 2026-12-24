@@ -1,3 +1,4 @@
+import { useCanSee } from '@/shared/lib/access'
 import { useMemo } from 'react'
 import { useAccountOpportunities } from '@/features/accounts/api'
 import { Money } from '@/shared/components/money'
@@ -26,6 +27,7 @@ interface AccountPipelineStatsProps {
 }
 
 export function AccountPipelineStats({ accountId }: AccountPipelineStatsProps) {
+  const showAmounts = useCanSee()({ path: '/opportunities' })
   const { data: opportunities = [] } = useAccountOpportunities<OpportunityRow>(accountId, 30 * 1000)
 
   const stats = useMemo(
@@ -36,6 +38,9 @@ export function AccountPipelineStats({ accountId }: AccountPipelineStatsProps) {
     ],
     [opportunities],
   )
+
+  // Amounts belong to Opportunities, which a custom role may not have.
+  if (!showAmounts) return null
 
   return (
     <div className="grid grid-cols-3 gap-4">

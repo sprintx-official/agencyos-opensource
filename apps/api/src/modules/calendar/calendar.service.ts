@@ -8,12 +8,7 @@ import {
   normalizeCalendarEvent,
   validateCalendarAssignees,
 } from './calendar.assignees'
-import {
-  parseSourcesFilter,
-  fetchInterviews,
-  fetchDeliverables,
-  fetchTasks,
-} from './calendar.sources'
+import { parseSourcesFilter, fetchDeliverables, fetchTasks } from './calendar.sources'
 import { fetchMeetings } from './calendar-meetings'
 import type { UserRole } from '@agencyos/types'
 import type { CalendarItem } from '@agencyos/types'
@@ -87,12 +82,6 @@ export async function getTimeline(params: TimelineParams): Promise<CalendarItem[
         sourceFilter,
         assignedTo,
       ),
-    })
-  }
-  if (!projectId && sourceFilter.has('interview')) {
-    labeled.push({
-      label: 'interviews',
-      promise: fetchInterviews(userId, role, startDate, endDate, showCompleted, assignedTo),
     })
   }
 

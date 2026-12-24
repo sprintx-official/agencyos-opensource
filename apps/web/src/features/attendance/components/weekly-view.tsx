@@ -63,6 +63,7 @@ export function WeeklyView({
           <div className="flex items-center gap-3">
             {isHr && (
               <button
+                data-manage="teamAttendance"
                 type="button"
                 onClick={() => setAddOpen(true)}
                 className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-surface hover:bg-ink cursor-pointer"

@@ -22,7 +22,6 @@
       "project": ["src/**/*.{ts,tsx}"]
     },
     "packages/types": {
-      "entry": ["src/**/*.test.ts"],
       "project": ["src/**/*.ts"]
     },
     "packages/validation": {

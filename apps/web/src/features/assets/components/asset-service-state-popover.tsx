@@ -57,14 +57,24 @@ export function AssetServiceStatePopover({
           )}
 
           {state === 'NONE' && (
-            <button type="button" className={OPT} onClick={() => pick(onMarkRepair)}>
+            <button
+              data-manage="assets"
+              type="button"
+              className={OPT}
+              onClick={() => pick(onMarkRepair)}
+            >
               <span className="w-1.5 h-1.5 rounded-full bg-tag-amber-text" />
               Mark in repair
             </button>
           )}
 
           {state === 'RETIRED' ? (
-            <button type="button" className={OPT} onClick={() => pick(onRestore)}>
+            <button
+              data-manage="assets"
+              type="button"
+              className={OPT}
+              onClick={() => pick(onRestore)}
+            >
               <span className="w-1.5 h-1.5 rounded-full bg-tag-green-text" />
               Restore to active
             </button>

@@ -92,6 +92,7 @@ export function HuddleTileContextMenu({
         <>
           <div className="my-1 border-t border-white/[0.06]" />
           <button
+            data-manage="conversations"
             type="button"
             onClick={() => void handleMute()}
             className="w-full text-left px-3 py-1.5 text-[13px] text-white/80 hover:bg-white/[0.06] transition-colors"
@@ -99,6 +100,7 @@ export function HuddleTileContextMenu({
             Mute participant
           </button>
           <button
+            data-manage="conversations"
             type="button"
             onClick={() => void handleRemove()}
             className="w-full text-left px-3 py-1.5 text-[13px] text-red-400 hover:bg-red-900/20 transition-colors"

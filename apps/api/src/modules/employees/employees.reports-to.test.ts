@@ -85,36 +85,38 @@ afterAll(async () => {
   await prisma.$disconnect()
 })
 
+const actor = () => ({ userId: actorUserId, role: 'OWNER' })
+
 describe('updateEmployeeRecord reportsToId', () => {
   it('points an employee at another employee record', async () => {
-    await updateEmployeeRecord(reportUserId, { reportsToId: midEmployeeId }, actorUserId)
+    await updateEmployeeRecord(reportUserId, { reportsToId: midEmployeeId }, actor())
     const row = await prisma.employeeHrProfile.findUnique({ where: { id: reportEmployeeId } })
     expect(row?.reportsToId).toBe(midEmployeeId)
   })
 
   it('clears the manager with null', async () => {
-    await updateEmployeeRecord(reportUserId, { reportsToId: null }, actorUserId)
+    await updateEmployeeRecord(reportUserId, { reportsToId: null }, actor())
     const row = await prisma.employeeHrProfile.findUnique({ where: { id: reportEmployeeId } })
     expect(row?.reportsToId).toBeNull()
   })
 
   it('refuses a self-reference', async () => {
     await expect(
-      updateEmployeeRecord(reportUserId, { reportsToId: reportEmployeeId }, actorUserId),
+      updateEmployeeRecord(reportUserId, { reportsToId: reportEmployeeId }, actor()),
     ).rejects.toThrow(/themselves/i)
   })
 
   it('refuses an unknown employee record', async () => {
     await expect(
-      updateEmployeeRecord(reportUserId, { reportsToId: 'nope-not-a-uuid' }, actorUserId),
+      updateEmployeeRecord(reportUserId, { reportsToId: 'nope-not-a-uuid' }, actor()),
     ).rejects.toBeInstanceOf(EmployeeServiceError)
   })
 
   it('refuses a reporting cycle', async () => {
-    await updateEmployeeRecord(midUserId, { reportsToId: reportEmployeeId }, actorUserId)
+    await updateEmployeeRecord(midUserId, { reportsToId: reportEmployeeId }, actor())
     try {
       await expect(
-        updateEmployeeRecord(reportUserId, { reportsToId: midEmployeeId }, actorUserId),
+        updateEmployeeRecord(reportUserId, { reportsToId: midEmployeeId }, actor()),
       ).rejects.toThrow(/cycle/i)
     } finally {
       await prisma.employeeHrProfile.update({

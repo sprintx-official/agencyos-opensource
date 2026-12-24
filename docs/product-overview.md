@@ -17,6 +17,8 @@ Roles come from the `UserRole` enum and drive both API authorization and navigat
 | `HR`         | People and HR operations                                                    |
 | `CLIENT`     | Client portal only                                                          |
 
+Owners can also create custom roles under Access Roles: a name plus `View` or `Manage` per module. See [decision 007](decisions/007-custom-access-roles.md).
+
 A per-user `hideFinance` flag additionally masks money values in the web UI.
 
 ## Modules
@@ -51,7 +53,7 @@ A per-user `hideFinance` flag additionally masks money values in the web UI.
 
 ### People
 
-- Attendance with shifts and holidays, leave, employee records and hiring.
+- Attendance with shifts and holidays, leave and employee records.
 - Company rules (time zone, working days, grace, leave limits and quotas, reminder timing) that the owner and HR change in Settings, with a history of every change.
 
 ### Developer tooling

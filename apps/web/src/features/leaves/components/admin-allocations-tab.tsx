@@ -8,7 +8,9 @@ export function AdminAllocationsTab() {
   const [userId, setUserId] = useState('')
   const employeeOptions = (employees ?? []).map((employee) => ({
     value: employee.userId,
-    label: `${employee.user.firstName} ${employee.user.lastName} — ${employee.user.role}`,
+    label: [`${employee.user.firstName} ${employee.user.lastName}`, employee.user.role]
+      .filter(Boolean)
+      .join(' — '),
   }))
 
   return (

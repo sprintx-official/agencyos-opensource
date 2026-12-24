@@ -576,6 +576,8 @@ model User {
   phone             String?
   designation       String?
   role              UserRole
+  accessRoleId      String?
+  accessRole        AccessRole?       @relation(fields: [accessRoleId], references: [id], onDelete: Restrict)
   status            UserStatus        @default(ACTIVE)
   timezone          String            @default("UTC+5")
   hideFinance       Boolean           @default(false)
@@ -694,15 +696,6 @@ model User {
   assetAssignments                 AssetAssignment[]             @relation("AssetAssignee")
   assetsAssignedByMe               AssetAssignment[]             @relation("AssetAssignedBy")
   assetsReturnedByMe               AssetAssignment[]             @relation("AssetReturnedBy")
-  positionsCreated                 Position[]                    @relation("PositionCreator")
-  jobOpeningsCreated               JobOpening[]                  @relation("JobOpeningCreator")
-  candidatesCreated                Candidate[]                   @relation("CandidateCreator")
-  hiringEmailImports               HiringEmailImport[]           @relation("HiringEmailImporter")
-  hiringEmailDismissals            HiringEmailDismissal[]        @relation("HiringEmailDismisser")
-  questionsCreated                 Question[]                    @relation("QuestionCreator")
-  interviewsAsInterviewer          Interview[]                   @relation("InterviewInterviewer")
-  interviewsCreated                Interview[]                   @relation("InterviewCreator")
-  stageAssignments                 CandidateStageInterviewer[]   @relation("StageInterviewer")
   githubConnection                 GithubConnection?
   githubOAuthStates                GithubOAuthState[]
   githubRepositoriesLinked         ProjectRepository[]           @relation("ProjectRepositoryLinkedBy")
@@ -745,6 +738,8 @@ model TeamMember {
 }
 
 model UserInvite {
+  accessRoleId String?
+  accessRole   AccessRole? @relation(fields: [accessRoleId], references: [id], onDelete: Restrict)
   id          String       @id @default(uuid())
   email       String
   role        UserRole
@@ -3207,285 +3202,6 @@ model AssetImage {
   @@map("asset_images")
 }
 
-// ─── Hiring ──────────────────────────────────────────────
-
-enum CandidateStatus {
-  NEW_APPLICANTS
-  SCREENED
-  CALL_INTERVIEW
-  TECHNICAL_INTERVIEW
-  FINAL_INTERVIEW
-  HIRED
-  REJECTED
-}
-
-enum CandidateResumeExtractionStatus {
-  PENDING
-  PROCESSING
-  EXTRACTED
-  FAILED
-}
-
-enum JobOpeningStatus {
-  ACTIVE
-  INACTIVE
-  CLOSED
-}
-
-enum PositionStatus {
-  ACTIVE
-  INACTIVE
-}
-
-enum QuestionCategory {
-  TECHNICAL
-  BEHAVIORAL
-  GENERAL
-  PROBLEM_SOLVING
-}
-
-enum QuestionInterviewType {
-  CALL_INTERVIEW
-  TECHNICAL_INTERVIEW
-  FINAL_INTERVIEW
-}
-
-model Position {
-  id          String         @id @default(uuid())
-  title       String
-  description String?
-  department  String?
-  location    String?
-  status      PositionStatus @default(ACTIVE)
-  deletedAt   DateTime?
-  createdById String
-  createdBy   User           @relation("PositionCreator", fields: [createdById], references: [id])
-  jobOpenings JobOpening[]
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
-
-  @@index([deletedAt])
-  @@map("positions")
-}
-
-model JobOpening {
-  id           String           @id @default(uuid())
-  jobCode      String           @unique
-  positionId   String
-  position     Position         @relation(fields: [positionId], references: [id])
-  quantity     Int              @default(1)
-  deadline     DateTime?
-  description  String?
-  requirements String?
-  salaryRange  String?
-  status       JobOpeningStatus @default(ACTIVE)
-  deletedAt    DateTime?
-  createdById  String
-  createdBy    User             @relation("JobOpeningCreator", fields: [createdById], references: [id])
-  candidates   Candidate[]
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
-
-  @@index([status])
-  @@index([positionId])
-  @@index([deletedAt])
-  @@map("job_openings")
-}
-
-model Candidate {
-  id                         String                      @id @default(uuid())
-  name                       String
-  email                      String?
-  phone                      String?
-  city                       String?
-  institute                  String?
-  educationLevel             String?
-  graduationYear             Int?
-  currentPosition            String?
-  currentCompany             String?
-  experienceYears            Int?
-  noticePeriod               String?
-  reasonToSwitch             String?
-  currentSalary              Int?
-  expectedSalary             Int?
-  expectedSalaryPartTime     Int?
-  appliedJobOpeningId        String?
-  appliedJobOpening          JobOpening?                 @relation(fields: [appliedJobOpeningId], references: [id])
-  resumeStorageKey           String?
-  resumeFileName             String?
-  resumeMimeType             String?
-  resumeFileSize             Int?
-  resumeExtraction           CandidateResumeExtraction?
-  applicationMessage         String?
-  applicationEmailSubject    String?
-  applicationEmailReceivedAt DateTime?
-  loomLink                   String?
-  hrRemarks                  String?
-  interviewerRemarks         String?
-  status                     CandidateStatus             @default(NEW_APPLICANTS)
-  deletedAt                  DateTime?
-  createdById                String
-  createdBy                  User                        @relation("CandidateCreator", fields: [createdById], references: [id])
-  interviews                 Interview[]
-  stageInterviewers          CandidateStageInterviewer[]
-  questionResponses          InterviewQuestionResponse[]
-  emailImport                HiringEmailImport?
-  createdAt                  DateTime                    @default(now())
-  updatedAt                  DateTime                    @updatedAt
-
-  @@index([status])
-  @@index([appliedJobOpeningId])
-  @@index([deletedAt])
-  @@map("candidates")
-}
-
-model HiringEmailImport {
-  id                    String    @id @default(uuid())
-  microsoftMessageId    String    @unique
-  microsoftAttachmentId String
-  attachmentFileName    String
-  candidateId           String    @unique
-  candidate             Candidate @relation(fields: [candidateId], references: [id])
-  importedById          String
-  importedBy            User      @relation("HiringEmailImporter", fields: [importedById], references: [id])
-  createdAt             DateTime  @default(now())
-
-  @@index([importedById, createdAt])
-  @@map("hiring_email_imports")
-}
-
-model CandidateResumeExtraction {
-  id                 String                          @id @default(uuid())
-  candidateId        String                          @unique
-  candidate          Candidate                       @relation(fields: [candidateId], references: [id], onDelete: Cascade)
-  sourceStorageKey   String
-  status             CandidateResumeExtractionStatus @default(PENDING)
-  markdownStorageKey String?
-  extractor          String?
-  extractorVer       String?
-  errorCode          String?
-  errorMessage       String?
-  queuedAt           DateTime                        @default(now())
-  startedAt          DateTime?
-  extractedAt        DateTime?
-  createdAt          DateTime                        @default(now())
-  updatedAt          DateTime                        @updatedAt
-
-  @@index([status, queuedAt])
-  @@map("candidate_resume_extractions")
-}
-
-model HiringEmailDismissal {
-  id                 String   @id @default(uuid())
-  microsoftMessageId String   @unique
-  dismissedById      String
-  dismissedBy        User     @relation("HiringEmailDismisser", fields: [dismissedById], references: [id])
-  createdAt          DateTime @default(now())
-
-  @@index([dismissedById, createdAt])
-  @@map("hiring_email_dismissals")
-}
-
-model Question {
-  id            String                      @id @default(uuid())
-  questionText  String
-  idealAnswer   String?
-  category      QuestionCategory
-  interviewType QuestionInterviewType
-  tags          String[]
-  isActive      Boolean                     @default(true)
-  deletedAt     DateTime?
-  createdById   String
-  createdBy     User                        @relation("QuestionCreator", fields: [createdById], references: [id])
-  responses     InterviewQuestionResponse[]
-  createdAt     DateTime                    @default(now())
-  updatedAt     DateTime                    @updatedAt
-
-  @@index([interviewType, isActive])
-  @@index([category, isActive])
-  @@index([deletedAt])
-  @@map("questions")
-}
-
-enum InterviewStatus {
-  SCHEDULED
-  COMPLETED
-  CANCELLED
-  RESCHEDULED
-}
-
-enum InterviewResponseRating {
-  CORRECT
-  PARTIAL_CORRECT
-  WRONG
-}
-
-model Interview {
-  id              String                      @id @default(uuid())
-  candidateId     String
-  candidate       Candidate                   @relation(fields: [candidateId], references: [id])
-  interviewerId   String
-  interviewer     User                        @relation("InterviewInterviewer", fields: [interviewerId], references: [id])
-  type            QuestionInterviewType
-  scheduledAt     DateTime
-  durationMinutes Int                         @default(60)
-  location        String?
-  meetingLink     String?
-  status          InterviewStatus             @default(SCHEDULED)
-  notes           String?
-  feedback        String?
-  rating          Int?
-  createdById     String
-  createdBy       User                        @relation("InterviewCreator", fields: [createdById], references: [id])
-  responses       InterviewQuestionResponse[]
-  deletedAt       DateTime?
-  createdAt       DateTime                    @default(now())
-  updatedAt       DateTime                    @updatedAt
-
-  @@index([candidateId])
-  @@index([interviewerId])
-  @@index([status])
-  @@index([scheduledAt])
-  @@index([deletedAt])
-  @@map("interviews")
-}
-
-model CandidateStageInterviewer {
-  id          String                @id @default(uuid())
-  candidateId String
-  candidate   Candidate             @relation(fields: [candidateId], references: [id], onDelete: Cascade)
-  userId      String
-  user        User                  @relation("StageInterviewer", fields: [userId], references: [id])
-  stage       QuestionInterviewType
-  createdAt   DateTime              @default(now())
-
-  @@unique([candidateId, userId, stage])
-  @@index([userId])
-  @@index([candidateId])
-  @@map("candidate_stage_interviewers")
-}
-
-model InterviewQuestionResponse {
-  id               String                  @id @default(uuid())
-  interviewId      String
-  interview        Interview               @relation(fields: [interviewId], references: [id], onDelete: Cascade)
-  candidateId      String
-  candidate        Candidate               @relation(fields: [candidateId], references: [id])
-  questionId       String
-  question         Question                @relation(fields: [questionId], references: [id])
-  questionText     String
-  answer           String?
-  rating           InterviewResponseRating @default(WRONG)
-  interviewerNotes String?
-  createdAt        DateTime                @default(now())
-  updatedAt        DateTime                @updatedAt
-
-  @@index([interviewId])
-  @@index([candidateId])
-  @@index([questionId])
-  @@map("interview_question_responses")
-}
-
 model PortfolioEntry {
   upworkPortfolioUrl String?             @db.VarChar(2048)
   fiverrPortfolioUrl String?             @db.VarChar(2048)
@@ -3738,4 +3454,33 @@ model PolicyVersion {
 
   @@index([effectiveFrom, createdAt])
   @@map("policy_versions")
+}
+
+/// A custom access role: a name and the modules it opens. Built-in roles stay in UserRole.
+model AccessRole {
+  id        String       @id @default(uuid())
+  name      String
+  /// Lowercased name, so names are unique whatever their casing.
+  nameKey   String       @unique
+  modules   Json
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  users     User[]
+  invites   UserInvite[]
+
+  @@map("access_roles")
+}
+
+/// Append-only history of who changed access, and when.
+model AccessRoleEvent {
+  id           String   @id @default(uuid())
+  action       String
+  summary      String
+  actorId      String
+  targetUserId String?
+  accessRoleId String?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("access_role_events")
 }

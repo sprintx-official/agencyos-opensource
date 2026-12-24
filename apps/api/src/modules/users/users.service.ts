@@ -3,11 +3,24 @@ import type { Prisma, UserRole, UserStatus } from '@prisma/client'
 import { prisma } from '../../shared/lib/prisma'
 import { signUserAvatar, signUserAvatars } from '../../shared/lib/avatar'
 import { HttpError, badRequest, forbidden, notFound } from '../../shared/lib/http-error'
+import { endLiveSessions, retireSignInEmail } from '../auth/auth.sessions'
 import { revokeOAuthTokensForUser } from '../mcp-oauth/oauth.service'
+import {
+  assertCanChangeSignInDetails,
+  mayTakeOver,
+  OWNER_ONLY_LOGIN_MESSAGE,
+} from '../../shared/access/account-takeover'
+import { applyAccessChange } from '../../shared/access/apply-access-change'
+import {
+  BUILT_IN_ROLE_NAMES,
+  recordAccessEvent,
+  withOwnerRemaining,
+} from '../access-roles/access-roles.service'
 
 export interface UserActor {
   userId: string
   role: string
+  refreshToken?: string
 }
 
 const userStatusSelect = {
@@ -30,6 +43,7 @@ const userSelect = {
   designation: true,
   avatarUrl: true,
   role: true,
+  accessRole: { select: { id: true, name: true, modules: true } },
   status: true,
   timezone: true,
   createdAt: true,
@@ -91,7 +105,25 @@ export async function updateUser(
   if (body.lastName !== undefined) data.lastName = body.lastName
   if (body.phone !== undefined) data.phone = body.phone
 
-  const user = await prisma.user.update({ where: { id }, data, select: userSelect })
+  const current = body.email === undefined ? null : await requireUser(id)
+  if (!current || current.email === body.email) {
+    const user = await prisma.user.update({ where: { id }, data, select: userSelect })
+    return signUserAvatar(user)
+  }
+
+  assertCanChangeSignInDetails(actor.role, current.role)
+  const isSelf = actor.userId === id
+  const user = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    await retireSignInEmail(tx, {
+      userId: id,
+      oldEmail: current.email,
+      newEmail: body.email!,
+      isSelf,
+      currentRefreshToken: actor.refreshToken,
+    })
+    return tx.user.update({ where: { id }, data, select: userSelect })
+  })
+  await endLiveSessions(id, isSelf)
   return signUserAvatar(user)
 }
 
@@ -100,15 +132,13 @@ export async function updateUserStatus(actor: UserActor, id: string, status: Use
     throw badRequest('SELF_DEACTIVATE', 'You cannot deactivate your own account')
   }
   const existing = await requireUser(id)
-  if (actor.role === 'HR' && existing.role === 'OWNER') {
-    throw forbidden('HR cannot change OWNER status')
-  }
+  assertCanChangeSignInDetails(actor.role, existing.role)
 
-  const user = await prisma.user.update({
-    where: { id },
-    data: { status },
-    select: userStatusSelect,
-  })
+  const write = { where: { id }, data: { status }, select: userStatusSelect }
+  if (existing.role === 'OWNER' && status === 'INACTIVE') {
+    await withOwnerRemaining(id, (tx) => tx.user.update(write))
+  }
+  const user = await prisma.user.update(write)
   if (status === 'INACTIVE') {
     await revokeOAuthTokensForUser(id)
     const { getIO } = await import('../../shared/socket')
@@ -119,8 +149,23 @@ export async function updateUserStatus(actor: UserActor, id: string, status: Use
 
 export async function updateUserRole(actor: UserActor, id: string, role: UserRole) {
   if (id === actor.userId) throw badRequest('VALIDATION_ERROR', 'You cannot change your own role')
-  await requireUser(id)
-  return prisma.user.update({ where: { id }, data: { role }, select: userStatusSelect })
+  const existing = await requireUser(id)
+  assertCanChangeSignInDetails(actor.role, existing.role)
+  // Picking a built-in role also removes any custom one.
+  const data = { role, accessRoleId: null }
+  if (existing.role === 'OWNER' && role !== 'OWNER') {
+    await withOwnerRemaining(id, (tx) => tx.user.update({ where: { id }, data }))
+  } else {
+    await prisma.user.update({ where: { id }, data })
+  }
+  await recordAccessEvent({
+    action: 'ASSIGNED',
+    actorId: actor.userId,
+    targetUserId: id,
+    summary: `Gave ${existing.firstName} ${existing.lastName} the role "${BUILT_IN_ROLE_NAMES[role]}"`,
+  })
+  await applyAccessChange([id])
+  return prisma.user.findUniqueOrThrow({ where: { id }, select: userStatusSelect })
 }
 
 export async function updateUserDesignation(id: string, designation: string | null) {
@@ -139,9 +184,8 @@ export async function setUserPassword(actor: UserActor, id: string, password: st
     throw badRequest('SELF_PASSWORD', 'Use Settings to change your own password')
   }
   const existing = await requireUser(id)
-  if (actor.role === 'HR' && existing.role === 'OWNER') {
-    throw forbidden('HR cannot reset OWNER passwords')
-  }
+  assertCanChangeSignInDetails(actor.role, existing.role)
+  if (!mayTakeOver(actor, existing)) throw forbidden(OWNER_ONLY_LOGIN_MESSAGE)
   const passwordHash = await bcrypt.hash(password, 12)
   await prisma.user.update({ where: { id }, data: { passwordHash } })
 }

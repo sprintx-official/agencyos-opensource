@@ -118,6 +118,7 @@ function ShiftRow({ shift, onEdit, onDelete, onManageUsers }: RowProps) {
       <td className="px-3 py-3">
         <div className="flex items-center gap-1">
           <button
+            data-manage="teamAttendance"
             type="button"
             onClick={() => onEdit(shift)}
             aria-label={`Edit ${shift.name}`}
@@ -126,6 +127,7 @@ function ShiftRow({ shift, onEdit, onDelete, onManageUsers }: RowProps) {
             <Pencil className="h-3.5 w-3.5" />
           </button>
           <button
+            data-manage="teamAttendance"
             type="button"
             onClick={() => onDelete(shift)}
             aria-label={`Delete ${shift.name}`}
@@ -190,6 +192,7 @@ export function ShiftsTab() {
           </p>
         </div>
         <button
+          data-manage="teamAttendance"
           type="button"
           onClick={openCreate}
           className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-ink px-4 text-sm font-medium text-surface transition hover:bg-accent"

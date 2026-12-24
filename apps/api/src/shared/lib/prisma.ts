@@ -29,11 +29,6 @@ const SOFT_DELETE_MODELS = [
   'ProjectCredential',
   'Opportunity',
   'Asset',
-  'Position',
-  'JobOpening',
-  'Candidate',
-  'Question',
-  'Interview',
 ] as const
 
 function isSoftDeleteModel(model: string): boolean {

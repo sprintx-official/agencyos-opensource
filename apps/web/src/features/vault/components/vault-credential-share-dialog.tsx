@@ -75,6 +75,7 @@ export function VaultCredentialShareDialog({
             </p>
           </div>
           <button
+            data-manage="projects"
             onClick={() =>
               setRestricted.mutate({ id: credential.id, restricted: !credential.restricted })
             }

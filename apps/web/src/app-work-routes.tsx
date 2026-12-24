@@ -20,6 +20,7 @@ import {
   Settings,
   Docs,
   Trash,
+  AccessRolesPage,
   PortfolioPage,
 } from './lazy-pages'
 
@@ -189,6 +190,14 @@ export function workRoutes() {
         element={
           <ProtectedRoute>
             <Settings />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/access-roles"
+        element={
+          <ProtectedRoute roles={['OWNER']}>
+            <AccessRolesPage />
           </ProtectedRoute>
         }
       />

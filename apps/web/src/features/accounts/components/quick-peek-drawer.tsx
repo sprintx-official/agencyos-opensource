@@ -179,6 +179,7 @@ export function QuickPeekDrawer({
                 />
               ) : (
                 <button
+                  data-manage-value="accounts"
                   className="group flex items-center gap-1 text-left"
                   onClick={() => {
                     setNameValue(account.name)
@@ -223,6 +224,7 @@ export function QuickPeekDrawer({
               const filled = activeStepperIdx >= 0 && i <= activeStepperIdx && !sideState
               return (
                 <button
+                  data-manage-value="accounts"
                   key={s}
                   className={`flex-1 h-1.5 rounded-full transition-colors hover:opacity-70 ${filled ? 'bg-blue-600' : 'bg-border'}`}
                   onClick={() => fieldMutation.mutate({ status: s })}

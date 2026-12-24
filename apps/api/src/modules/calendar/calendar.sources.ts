@@ -10,70 +10,12 @@ const VALID_SOURCES: Set<string> = new Set([
   'task',
   'reminder',
   'time_block',
-  'interview',
 ])
 
 export function parseSourcesFilter(sources?: string): Set<string> {
   if (!sources) return VALID_SOURCES
   const parsed = sources.split(',').filter((s) => VALID_SOURCES.has(s.trim()))
   return parsed.length > 0 ? new Set(parsed) : VALID_SOURCES
-}
-
-export async function fetchInterviews(
-  userId: string,
-  role: UserRole,
-  start: Date,
-  end: Date,
-  showCompleted: boolean,
-  assignedTo: 'me' | 'all',
-): Promise<CalendarItem[]> {
-  const where: Prisma.InterviewWhereInput = {
-    deletedAt: null,
-    candidate: { deletedAt: null },
-    scheduledAt: { gte: start, lt: end },
-    status: showCompleted ? { not: 'CANCELLED' } : { notIn: ['CANCELLED', 'COMPLETED'] },
-  }
-
-  if (isBdEquivalent(role) || role === 'BUILDER') {
-    where.interviewerId = userId
-  } else if (assignedTo === 'me') {
-    where.OR = [{ interviewerId: userId }, { createdById: userId }]
-  }
-
-  const interviewSelect = {
-    id: true,
-    candidateId: true,
-    scheduledAt: true,
-    durationMinutes: true,
-    status: true,
-    meetingLink: true,
-    candidate: { select: { name: true } },
-    interviewer: { select: { id: true, firstName: true, lastName: true } },
-  } satisfies Prisma.InterviewSelect
-
-  const interviews = await prisma.interview.findMany({
-    where,
-    select: interviewSelect,
-    orderBy: { scheduledAt: 'asc' },
-  })
-
-  type InterviewRow = Prisma.InterviewGetPayload<{ select: typeof interviewSelect }>
-
-  return interviews.map((iv: InterviewRow) => ({
-    id: `interview-${iv.id}`,
-    source: 'interview' as const,
-    title: iv.candidate.name,
-    startTime: iv.scheduledAt.toISOString(),
-    endTime: new Date(iv.scheduledAt.getTime() + iv.durationMinutes * 60000).toISOString(),
-    isAllDay: false,
-    sourceId: iv.candidateId,
-    projectName: null,
-    accountName: null,
-    assignedTo: iv.interviewer,
-    isCompleted: iv.status === 'COMPLETED',
-    meetingLink: iv.meetingLink,
-    description: `${iv.interviewer.firstName} ${iv.interviewer.lastName}`.trim() || null,
-  }))
 }
 
 type CalendarDeliverableItem = CalendarItem & { projectId: string }

@@ -106,6 +106,7 @@ export function FilesTab({ task, canEdit = true, showHeading = true }: FilesTabP
               Pick from project
             </button>
             <button
+              data-manage="tasks"
               onClick={() => fileInputRef.current?.click()}
               className="text-xs text-tag-blue-text cursor-pointer px-2 py-0.5 rounded-md hover:bg-tag-blue transition-colors border-none bg-transparent"
             >
@@ -159,6 +160,7 @@ export function FilesTab({ task, canEdit = true, showHeading = true }: FilesTabP
               <span className="text-[11px] text-muted">{formatFileSize(file.fileSize)}</span>
               {canEdit && (
                 <button
+                  data-manage="tasks"
                   onClick={(event) => {
                     event.stopPropagation()
                     detachMutation.mutate(file.id)

@@ -193,6 +193,7 @@ export function DocTagSharePopover({ tagId, open, onClose }: DocTagSharePopoverP
                       {share.permission === 'EDIT' ? 'Edit' : 'View'}
                     </span>
                     <button
+                      data-manage="docs"
                       type="button"
                       onClick={() => removeTagShare.mutate({ tagId, userId: share.userId })}
                       className="text-muted hover:text-red-500 transition-colors flex-shrink-0"

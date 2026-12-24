@@ -67,7 +67,6 @@ export function Calendar({ embedded }: { embedded?: boolean } = {}) {
     deadline: true,
     task: true,
     reminder: true,
-    interview: true,
   })
 
   const [showMeetingForm, setShowMeetingForm] = useState(false)

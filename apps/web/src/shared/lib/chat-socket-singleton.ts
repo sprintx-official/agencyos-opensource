@@ -41,6 +41,8 @@ function ensureConnected(token: string) {
     authRetryUsed = false
     setState({ socket: s, status: 'connected' })
   })
+  // The server changed what this account may open, so start again with nothing cached.
+  s.on('access:changed', () => window.location.reload())
   s.on('disconnect', (reason) => {
     setState({ status: 'disconnected' })
     if (reason === 'io server disconnect') s.connect()

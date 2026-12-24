@@ -113,7 +113,7 @@ export function AssignAssetDialog({ open, onClose, asset }: Props) {
                     <span className="text-tag-blue-text font-bold">✓</span>
                   ) : (
                     <span className="text-[10px] font-medium text-muted bg-warm rounded px-1.5 py-0.5">
-                      {roleLabel(u.role)}
+                      {u.role ? roleLabel(u.role) : ''}
                     </span>
                   )}
                 </button>

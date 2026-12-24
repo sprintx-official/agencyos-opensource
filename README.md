@@ -15,7 +15,7 @@ AgencyOS is a self-hosted, single-tenant operating system for a services agency:
 | Client portal   | Read-and-act access to a client's own projects, docs, tasks, files and chat                        |
 | Integrations    | GitHub, Microsoft Teams, Anthropic (project assistant), MCP server                                 |
 | Operations      | Teams, asset management                                                                            |
-| Attendance / HR | Attendance, leave, employee records, hiring                                                        |
+| Attendance / HR | Attendance, leave, employee records                                                                |
 
 ## Screenshots
 

@@ -192,6 +192,7 @@ export function VersionHistoryView({
           )}
           <div className="border-t border-[#ecece8] bg-white p-4">
             <Button
+              data-manage=""
               type="button"
               className="w-full"
               disabled={!selectedId || selectedId === currentId || restore.isPending}

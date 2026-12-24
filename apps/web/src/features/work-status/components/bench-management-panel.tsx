@@ -37,6 +37,7 @@ export function BenchManagementPanel({
       ) : (
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           <button
+            data-manage="employees teamAttendance"
             type="button"
             onClick={() => setAction('ADD')}
             className="flex items-center gap-3 rounded-xl border border-border p-4 text-left transition hover:bg-warm"
@@ -48,6 +49,7 @@ export function BenchManagementPanel({
             </span>
           </button>
           <button
+            data-manage="employees teamAttendance"
             type="button"
             onClick={() => setAction('APPROVE')}
             className="flex items-center gap-3 rounded-xl border border-border p-4 text-left transition hover:bg-warm"

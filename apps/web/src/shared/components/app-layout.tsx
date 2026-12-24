@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { useAuthStore } from '@/shared/lib/auth'
+import { useCanManage } from '@/shared/lib/access'
 import { Sidebar } from './sidebar'
 import { BottomNav } from './bottom-nav'
 import { MobileTopBar } from './mobile-top-bar'
@@ -19,8 +20,15 @@ const FULL_BLEED_PREFIXES = [
   '/accounts/list',
   '/accounts/kanban',
   '/accounts/workspace',
-  '/hiring/candidates',
 ]
+
+function ViewOnlyNotice() {
+  return (
+    <p className="shrink-0 border-b border-border bg-warm px-4 py-1.5 text-xs text-muted">
+      View only: your role cannot make changes here.
+    </p>
+  )
+}
 
 export function AppLayout() {
   useNotificationsSocket()
@@ -32,7 +40,9 @@ export function AppLayout() {
   )
   const isConversationDetail = pathname.startsWith('/conversations/')
   const role = useAuthStore((s) => s.user?.role)
-  const hasDutyBar = !isConversationDetail && !!role && role !== 'OWNER'
+  const mayCheckIn = useCanManage('attendance')
+  const viewOnly = !useCanManage()
+  const hasDutyBar = !isConversationDetail && !!role && role !== 'OWNER' && mayCheckIn
   const mobilePad = hasDutyBar
     ? 'pb-[calc(10rem+env(safe-area-inset-bottom,0px))]'
     : 'pb-[calc(5rem+env(safe-area-inset-bottom,0px))]'
@@ -65,12 +75,14 @@ export function AppLayout() {
             isConversationDetail ? 'pb-[env(safe-area-inset-bottom,0px)]' : mobilePad
           }`}
         >
+          {viewOnly && <ViewOnlyNotice />}
           <ErrorBoundary resetKey={pathname}>
             <Outlet />
           </ErrorBoundary>
         </main>
       ) : (
         <main className={`flex-1 overflow-y-auto pt-12 md:pb-0 md:pt-0 ${mobilePad}`}>
+          {viewOnly && <ViewOnlyNotice />}
           <div className="mx-auto px-4 py-4 sm:px-6 sm:py-6 md:px-8 md:py-8">
             <ErrorBoundary>
               <Outlet />

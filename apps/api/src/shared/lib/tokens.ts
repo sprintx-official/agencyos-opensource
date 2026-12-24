@@ -17,6 +17,7 @@ export interface TokenPayload {
   exp: number // Always present after verifyAccessToken / verifyRefreshToken
   iat?: number
   jti?: string
+  issuedAtMs?: number // Refresh tokens only
 }
 
 export function generateAccessToken(payload: TokenSignPayload): string {
@@ -26,7 +27,7 @@ export function generateAccessToken(payload: TokenSignPayload): string {
 }
 
 export function generateRefreshToken(payload: TokenSignPayload): string {
-  return jwt.sign(payload, JWT_REFRESH_SECRET, {
+  return jwt.sign({ ...payload, issuedAtMs: Date.now() }, JWT_REFRESH_SECRET, {
     expiresIn: (process.env.JWT_REFRESH_EXPIRY || '7d') as jwt.SignOptions['expiresIn'],
     jwtid: crypto.randomUUID(),
   })

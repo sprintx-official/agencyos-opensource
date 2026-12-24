@@ -1,4 +1,6 @@
 import { Link, useLocation } from 'react-router'
+import { useAuthStore } from '@/shared/lib/auth'
+import { useCanSee } from '@/shared/lib/access'
 import { useChatStore } from '@/shared/lib/chat-store'
 import { useShallow } from 'zustand/react/shallow'
 import { useExtractionFailures } from '@/features/file-intelligence/use-extraction-failures'
@@ -35,7 +37,7 @@ export function selectWorkstationNav(userRole: string | undefined) {
   return selectNavByPaths(WORKSTATION_PATHS, userRole)
 }
 
-const HR_DESK_PATHS = ['/employees', '/attendance', '/leaves-admin', '/asset-management', '/hiring']
+const HR_DESK_PATHS = ['/employees', '/attendance', '/leaves-admin', '/asset-management']
 
 export function selectHrDeskNav(userRole: string | undefined) {
   if (userRole !== 'OWNER') return []
@@ -62,11 +64,15 @@ export function SidebarNav({ userRole, collapsed, onNavigate }: SidebarNavProps)
   )
 
   const hasExtractionFailures = useExtractionFailures(userRole === 'OWNER')
+  const canSee = useCanSee()
+  // A custom role's `userRole` changes per page, so its menu is never grouped by role.
+  const isCustom = useAuthStore((s) => !!s.user?.accessRole)
+  const groupRole = isCustom ? undefined : userRole
 
-  const visibleNav = navItems.filter((item) => (userRole ? item.roles.includes(userRole) : false))
-  const workstationNav = selectWorkstationNav(userRole)
+  const visibleNav = navItems.filter(canSee)
+  const workstationNav = selectWorkstationNav(groupRole)
   const isGrouped = workstationNav.length > 0
-  const hrDeskNav = selectHrDeskNav(userRole)
+  const hrDeskNav = selectHrDeskNav(groupRole)
   const isHrDeskGrouped = hrDeskNav.length > 0
   const primaryNav = visibleNav
     .filter(
@@ -81,12 +87,10 @@ export function SidebarNav({ userRole, collapsed, onNavigate }: SidebarNavProps)
   const secondaryNav = visibleNav.filter(
     (item) => !PRIMARY_NAV_PATHS.includes(item.path) && !HR_DESK_PATHS.includes(item.path),
   )
-  const visibleAdmin = adminItems.filter(
-    (item) => item.path !== '/settings' && (userRole ? item.roles.includes(userRole) : false),
-  )
+  const visibleAdmin = adminItems.filter((item) => item.path !== '/settings' && canSee(item))
   const settingsItem = adminItems.find((item) => item.path === '/settings')
   const showHrNavAtBottom =
-    userRole === 'BD' || userRole === 'BD_MANAGER' || userRole === 'BD_INTERN'
+    groupRole === 'BD' || groupRole === 'BD_MANAGER' || groupRole === 'BD_INTERN'
 
   const linkClass = (isActive: boolean) =>
     `sidebar-link flex items-center rounded-md text-sm transition-colors focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none ${
@@ -116,10 +120,10 @@ export function SidebarNav({ userRole, collapsed, onNavigate }: SidebarNavProps)
       {hrNav.map((item) => {
         const label =
           item.path === '/attendance' &&
-          (userRole === 'BD' ||
-            userRole === 'BD_MANAGER' ||
-            userRole === 'BD_INTERN' ||
-            userRole === 'BUILDER')
+          (groupRole === 'BD' ||
+            groupRole === 'BD_MANAGER' ||
+            groupRole === 'BD_INTERN' ||
+            groupRole === 'BUILDER')
             ? 'Employee Portal'
             : item.label
         return (
@@ -147,10 +151,10 @@ export function SidebarNav({ userRole, collapsed, onNavigate }: SidebarNavProps)
         const unreadCount = item.path === '/conversations' ? conversationUnreadCount : 0
         const label =
           item.path === '/attendance' &&
-          (userRole === 'BD' ||
-            userRole === 'BD_MANAGER' ||
-            userRole === 'BD_INTERN' ||
-            userRole === 'BUILDER')
+          (groupRole === 'BD' ||
+            groupRole === 'BD_MANAGER' ||
+            groupRole === 'BD_INTERN' ||
+            groupRole === 'BUILDER')
             ? 'Employee Portal'
             : item.label
         return (

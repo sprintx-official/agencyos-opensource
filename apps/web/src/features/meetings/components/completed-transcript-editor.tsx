@@ -84,6 +84,7 @@ export function CompletedTranscriptEditor({
           )}
           {canManage && !editing && (
             <button
+              data-manage="meetings"
               type="button"
               onClick={() => setEditing(true)}
               aria-label={hasTranscript ? 'Edit transcript' : 'Add transcript'}
@@ -163,6 +164,7 @@ export function CompletedTranscriptEditor({
                       Generate one automatically from the recording.
                     </p>
                     <button
+                      data-manage="meetings"
                       type="button"
                       onClick={() => generateMutation.mutate()}
                       disabled={generateMutation.isPending}

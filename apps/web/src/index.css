@@ -425,3 +425,8 @@ body {
 .modal-owned-portal > * {
   pointer-events: auto;
 }
+
+/* Set by useViewOnlyControls on controls a view-only custom role cannot use. */
+[data-manage-hidden] {
+  display: none !important;
+}
