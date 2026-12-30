@@ -90,6 +90,7 @@ export function InviteForm() {
             Email Address
           </label>
           <input
+            id="invite-email"
             type="email"
             placeholder="colleague@example.com"
             {...register('email')}

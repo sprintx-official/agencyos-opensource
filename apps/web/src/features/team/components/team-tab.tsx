@@ -67,9 +67,10 @@ export function TeamTab() {
     <div className="space-y-4">
       <div className="flex items-center justify-end">
         <button
-          onClick={() =>
+          onClick={() => {
             document.getElementById('invite-section')?.scrollIntoView({ behavior: 'smooth' })
-          }
+            document.getElementById('invite-email')?.focus({ preventScroll: true })
+          }}
           className="flex items-center gap-2 bg-accent text-surface text-sm font-medium px-4 py-2 rounded-md hover:bg-accent/90 transition-colors"
         >
           <svg
